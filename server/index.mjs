@@ -1,11 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { openDatabase, getSnapshot, logActivity, logExpenseAudit, seedDatabase, clearAllData } from './db.mjs';
-import { parseMusicUrl } from './music.mjs';
 import { plnToGrosz, normalizeName } from './settlement.mjs';
 import { createAuthManager } from './auth.mjs';
 
@@ -32,19 +30,6 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
 };
-
-function getLanAddresses() {
-  const ifaces = os.networkInterfaces();
-  const ips = [];
-  for (const name of Object.keys(ifaces)) {
-    for (const info of ifaces[name] || []) {
-      if (info.family === 'IPv4' && !info.internal) {
-        ips.push(info.address);
-      }
-    }
-  }
-  return ips;
-}
 
 function csvCell(val) {
   const str = val === null || val === undefined ? '' : String(val);
@@ -267,7 +252,6 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
         const activePort = server.address()?.port || port;
         const primaryUrl = auth.getPublicBaseUrl(req);
         const inviteUrl = auth.getInviteUrl(req);
-        const ips = getLanAddresses();
         const role = auth.getSessionRole(req);
         const qrSvg = await QRCode.toString(inviteUrl, {
           type: 'svg',
@@ -279,7 +263,7 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
           mode: 'internet',
           role,
           localhostUrl: `http://localhost:${activePort}`,
-          lanUrls: ips.map((ip) => `http://${ip}:${activePort}`),
+          lanUrls: [],
           primaryUrl,
           inviteUrl,
           ...(role === 'admin' ? { adminInviteUrl: auth.getAdminInviteUrl(req) } : {}),
@@ -413,155 +397,6 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
           broadcast('participants');
           return sendJson(res, 200, { ok: true });
         }
-      }
-
-      // ---------- Music Queue ----------
-      if (pathname === '/api/tracks' && method === 'POST') {
-        const body = await readJsonBody(req);
-        const title = normalizeName(body.title);
-        if (!title) return sendJson(res, 400, { error: 'Podaj tytuł utworu.' });
-        const artist = normalizeName(body.artist);
-        const addedBy = normalizeName(body.added_by) || 'Anonim';
-        const tags = Array.isArray(body.tags)
-          ? body.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6)
-          : [];
-        const parsed = parseMusicUrl(body.url || '');
-        const maxPosRow = db.prepare("SELECT COALESCE(MAX(position), 0) AS mp FROM tracks WHERE status = 'queued'").get();
-        const hasPlaying = db.prepare("SELECT COUNT(*) AS cnt FROM tracks WHERE status = 'playing'").get().cnt > 0;
-        const status = body.playNow ? 'playing' : (hasPlaying ? 'queued' : 'playing');
-        const now = new Date().toISOString();
-
-        if (status === 'playing' && hasPlaying) {
-          db.prepare("UPDATE tracks SET status = 'history', played_at = ? WHERE status = 'playing'").run(now);
-        }
-
-        const resIns = db.prepare(`
-          INSERT INTO tracks (title, artist, url, platform, embed_url, added_by, tags, votes, status, position, played_at, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
-        `).run(
-          title,
-          artist,
-          parsed.normalizedUrl || '',
-          parsed.platform,
-          parsed.embedUrl,
-          addedBy,
-          JSON.stringify(tags),
-          status,
-          status === 'queued' ? Number(maxPosRow.mp) + 1 : 0,
-          status === 'playing' ? now : null,
-          now,
-        );
-
-        logActivity(
-          db,
-          'music',
-          `${addedBy} dodał(a) utwór: „${title}${artist ? ` — ${artist}` : ''}”`,
-          addedBy,
-        );
-        broadcast('tracks');
-        const created = db.prepare('SELECT * FROM tracks WHERE id = ?').get(resIns.lastInsertRowid);
-        return sendJson(res, 201, { ...created, tags: JSON.parse(created.tags || '[]'), myVote: 0 });
-      }
-
-      if (pathname === '/api/tracks/next' && method === 'POST') {
-        const now = new Date().toISOString();
-        const nextRow = db.prepare("SELECT * FROM tracks WHERE status = 'queued' ORDER BY position ASC, id ASC LIMIT 1").get();
-        db.prepare("UPDATE tracks SET status = 'history', played_at = ? WHERE status = 'playing'").run(now);
-        if (nextRow) {
-          db.prepare("UPDATE tracks SET status = 'playing', position = 0, played_at = ? WHERE id = ?").run(now, nextRow.id);
-          logActivity(db, 'music', `Teraz gra: „${nextRow.title}${nextRow.artist ? ` — ${nextRow.artist}` : ''}”`, '');
-        }
-        broadcast('tracks');
-        return sendJson(res, 200, { ok: true, playingId: nextRow ? nextRow.id : null });
-      }
-
-      if (pathname === '/api/tracks/reorder' && method === 'POST') {
-        const body = await readJsonBody(req);
-        const ids = Array.isArray(body.orderedIds) ? body.orderedIds.map(Number).filter(Number.isInteger) : [];
-        if (ids.length === 0) return sendJson(res, 400, { error: 'Brak kolejności utworów.' });
-        const upd = db.prepare("UPDATE tracks SET position = ? WHERE id = ? AND status = 'queued'");
-        db.exec('BEGIN;');
-        try {
-          ids.forEach((id, idx) => upd.run(idx + 1, id));
-          db.exec('COMMIT;');
-        } catch (err) {
-          db.exec('ROLLBACK;');
-          throw err;
-        }
-        broadcast('tracks');
-        return sendJson(res, 200, { ok: true });
-      }
-
-      const trackVoteMatch = pathname.match(/^\/api\/tracks\/(\d+)\/vote$/);
-      if (trackVoteMatch && method === 'POST') {
-        const trackId = Number(trackVoteMatch[1]);
-        const body = await readJsonBody(req);
-        const voterId = clientId || safeClientId(body.clientId);
-        if (!voterId) return sendJson(res, 400, { error: 'Brak identyfikatora przeglądarki.' });
-        const dir = Number(body.direction) === -1 ? -1 : 1;
-
-        const track = db.prepare('SELECT id, votes FROM tracks WHERE id = ?').get(trackId);
-        if (!track) return sendJson(res, 404, { error: 'Nie znaleziono utworu.' });
-
-        const prev = db.prepare('SELECT direction FROM track_votes WHERE track_id = ? AND client_id = ?').get(trackId, voterId);
-        let delta = 0;
-        let nextVote = 0;
-
-        if (prev && prev.direction === dir) {
-          // Toggle off
-          db.prepare('DELETE FROM track_votes WHERE track_id = ? AND client_id = ?').run(trackId, voterId);
-          delta = -dir;
-          nextVote = 0;
-        } else if (prev) {
-          // Switch vote direction
-          db.prepare('UPDATE track_votes SET direction = ? WHERE track_id = ? AND client_id = ?').run(dir, trackId, voterId);
-          delta = dir - prev.direction;
-          nextVote = dir;
-        } else {
-          db.prepare('INSERT INTO track_votes (track_id, client_id, direction) VALUES (?, ?, ?)').run(trackId, voterId, dir);
-          delta = dir;
-          nextVote = dir;
-        }
-
-        db.prepare('UPDATE tracks SET votes = votes + ? WHERE id = ?').run(delta, trackId);
-        const updated = db.prepare('SELECT votes FROM tracks WHERE id = ?').get(trackId);
-        broadcast('tracks');
-        return sendJson(res, 200, { trackId, votes: updated.votes, myVote: nextVote });
-      }
-
-      const trackPlayMatch = pathname.match(/^\/api\/tracks\/(\d+)\/play$/);
-      if (trackPlayMatch && method === 'POST') {
-        const trackId = Number(trackPlayMatch[1]);
-        const track = db.prepare('SELECT * FROM tracks WHERE id = ?').get(trackId);
-        if (!track) return sendJson(res, 404, { error: 'Nie znaleziono utworu.' });
-        const now = new Date().toISOString();
-        db.prepare("UPDATE tracks SET status = 'history', played_at = ? WHERE status = 'playing' AND id != ?").run(now, trackId);
-        db.prepare("UPDATE tracks SET status = 'playing', position = 0, played_at = ? WHERE id = ?").run(now, trackId);
-        logActivity(db, 'music', `Włączono teraz: „${track.title}${track.artist ? ` — ${track.artist}` : ''}”`, '');
-        broadcast('tracks');
-        return sendJson(res, 200, { ok: true });
-      }
-
-      const trackRequeueMatch = pathname.match(/^\/api\/tracks\/(\d+)\/requeue$/);
-      if (trackRequeueMatch && method === 'POST') {
-        const trackId = Number(trackRequeueMatch[1]);
-        const track = db.prepare('SELECT * FROM tracks WHERE id = ?').get(trackId);
-        if (!track) return sendJson(res, 404, { error: 'Nie znaleziono utworu.' });
-        const maxPosRow = db.prepare("SELECT COALESCE(MAX(position), 0) AS mp FROM tracks WHERE status = 'queued'").get();
-        db.prepare("UPDATE tracks SET status = 'queued', position = ? WHERE id = ?").run(Number(maxPosRow.mp) + 1, trackId);
-        logActivity(db, 'music', `Przywrócono do kolejki: „${track.title}”`, '');
-        broadcast('tracks');
-        return sendJson(res, 200, { ok: true });
-      }
-
-      const trackMatch = pathname.match(/^\/api\/tracks\/(\d+)$/);
-      if (trackMatch && method === 'DELETE') {
-        const id = Number(trackMatch[1]);
-        const existing = db.prepare('SELECT title FROM tracks WHERE id = ?').get(id);
-        if (!existing) return sendJson(res, 404, { error: 'Nie znaleziono utworu.' });
-        db.prepare('DELETE FROM tracks WHERE id = ?').run(id);
-        broadcast('tracks');
-        return sendJson(res, 200, { ok: true });
       }
 
       // ---------- Expenses & Settlements ----------

@@ -144,7 +144,7 @@ export function SettingsShareModal({
       onClose={onClose}
       title="Ustawienia wyjazdu"
       subtitle="Dane wyjazdu, dostęp w lokalnej sieci Wi-Fi oraz kopia zapasowa"
-      maxWidthClass="max-w-xl"
+      maxWidthClass="max-w-2xl"
     >
       {isAdmin && (
         <div className="mb-5 flex gap-1 rounded-lg border border-line bg-surface-page p-1">
@@ -262,15 +262,15 @@ export function SettingsShareModal({
           </p>
 
           {network ? (
-            <div className="grid gap-5 sm:grid-cols-[160px_1fr] sm:items-center">
+            <div className="grid gap-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-start">
               <div
-                className="mx-auto flex h-40 w-40 items-center justify-center rounded-xl border border-line bg-surface-page p-3 [&>svg]:h-full [&>svg]:w-full"
+                className="mx-auto flex h-36 w-36 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-page p-3 sm:h-40 sm:w-40 [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: network.qrSvg }}
               />
-              <div className="space-y-2.5">
+              <div className="min-w-0 space-y-2.5">
                 <div className="text-xs text-fg-muted">Link zaproszenia</div>
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-page px-3 py-2">
-                  <span className="truncate font-mono text-xs text-fg-primary tabular">
+                <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-surface-page px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-primary tabular">
                     {network.inviteUrl || network.primaryUrl}
                   </span>
                   <button
@@ -294,8 +294,8 @@ export function SettingsShareModal({
                 {isAdmin && network.adminInviteUrl && (
                   <div className="space-y-1.5 pt-2">
                     <div className="text-xs text-fg-muted">Link organizatora (poufny)</div>
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-accent-line bg-accent-soft px-3 py-2">
-                      <span className="truncate font-mono text-xs text-fg-primary tabular">
+                    <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-accent-line bg-accent-soft px-3 py-2">
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-primary tabular">
                         {network.adminInviteUrl}
                       </span>
                       <button

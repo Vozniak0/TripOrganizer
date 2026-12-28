@@ -1,6 +1,5 @@
 export type ViewId =
   | 'dashboard'
-  | 'music'
   | 'expenses'
   | 'notes'
   | 'tables'
@@ -28,26 +27,6 @@ export interface Participant {
   note: string;
   blik?: string;
   created_at: string;
-}
-
-export type TrackPlatform = 'youtube' | 'spotify' | 'other' | 'none';
-export type TrackStatus = 'playing' | 'queued' | 'history';
-
-export interface Track {
-  id: number;
-  title: string;
-  artist: string;
-  url: string;
-  platform: TrackPlatform;
-  embed_url: string | null;
-  added_by: string;
-  tags: string[];
-  votes: number;
-  status: TrackStatus;
-  position: number;
-  played_at: string | null;
-  created_at: string;
-  myVote: -1 | 0 | 1;
 }
 
 export interface Expense {
@@ -193,7 +172,6 @@ export interface ExpenseAuditItem {
 export interface AppState {
   tripMeta: TripMeta;
   participants: Participant[];
-  tracks: Track[];
   expenses: Expense[];
   settlementMarks: SettlementMark[];
   settlementSummary: SettlementSummary;

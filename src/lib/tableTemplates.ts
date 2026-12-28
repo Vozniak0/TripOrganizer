@@ -36,10 +36,7 @@ export const TABLE_TEMPLATES: TableTemplate[] = [
       { id: 'status', label: 'Status', type: 'status', options: ['Do kupienia', 'W koszyku', 'Kupione'] },
       { id: 'packed', label: 'Spakowane', type: 'checkbox' },
     ],
-    rows: [
-      { id: 'row_1', item: 'Kawa + herbata', qty: 2, cost: 48, owner: '', status: 'Do kupienia', packed: false },
-      { id: 'row_2', item: 'Woda i napoje', qty: 6, cost: 65, owner: '', status: 'Do kupienia', packed: false },
-    ],
+    rows: [],
   },
   {
     id: 'cars',
@@ -54,9 +51,7 @@ export const TABLE_TEMPLATES: TableTemplate[] = [
       { id: 'date', label: 'Wyjazd', type: 'date' },
       { id: 'status', label: 'Status', type: 'status', options: ['Planowane', 'Komplet', 'W trasie'] },
     ],
-    rows: [
-      { id: 'car_1', car: 'Auto #1', driver: '', seats: 4, passengers: '', date: '', status: 'Planowane' },
-    ],
+    rows: [],
   },
   {
     id: 'rooms',
@@ -70,9 +65,7 @@ export const TABLE_TEMPLATES: TableTemplate[] = [
       { id: 'balcony', label: 'Balkon', type: 'checkbox' },
       { id: 'status', label: 'Potwierdzenie', type: 'status', options: ['Propozycja', 'Zaklepane'] },
     ],
-    rows: [
-      { id: 'room_1', room: 'Sypialnia 1', beds: 2, who: '', balcony: false, status: 'Propozycja' },
-    ],
+    rows: [],
   },
   {
     id: 'budget',
@@ -86,9 +79,6 @@ export const TABLE_TEMPLATES: TableTemplate[] = [
       { id: 'owner', label: 'Ogarnia', type: 'person' },
       { id: 'paid', label: 'Opłacone', type: 'checkbox' },
     ],
-    rows: [
-      { id: 'b_1', item: 'Nocleg', est: 1800, actual: 0, owner: '', paid: false },
-      { id: 'b_2', item: 'Jedzenie', est: 600, actual: 0, owner: '', paid: false },
-    ],
+    rows: [],
   },
 ];

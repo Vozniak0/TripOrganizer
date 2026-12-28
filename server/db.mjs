@@ -44,30 +44,6 @@ export function initSchema(db) {
       created_at TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS tracks (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      artist TEXT NOT NULL DEFAULT '',
-      url TEXT NOT NULL DEFAULT '',
-      platform TEXT NOT NULL DEFAULT 'none',
-      embed_url TEXT,
-      added_by TEXT NOT NULL DEFAULT 'Ekipa',
-      tags TEXT NOT NULL DEFAULT '[]',
-      votes INTEGER NOT NULL DEFAULT 0,
-      status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('playing', 'queued', 'history')),
-      position INTEGER NOT NULL DEFAULT 0,
-      played_at TEXT,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS track_votes (
-      track_id INTEGER NOT NULL,
-      client_id TEXT NOT NULL,
-      direction INTEGER NOT NULL CHECK (direction IN (-1, 1)),
-      PRIMARY KEY (track_id, client_id),
-      FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
-    );
-
     CREATE TABLE IF NOT EXISTS expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
@@ -174,7 +150,7 @@ export function initSchema(db) {
   `);
 
   // Safe migration: add created_by_client_id for ownership checks
-  const ownedTables = ['tracks', 'expenses', 'notes', 'custom_tables', 'schedule_items', 'polls', 'packing_items'];
+  const ownedTables = ['expenses', 'notes', 'custom_tables', 'schedule_items', 'polls', 'packing_items'];
   for (const tbl of ownedTables) {
     try {
       const cols = db.prepare(`PRAGMA table_info(${tbl})`).all();
@@ -202,8 +178,6 @@ export function clearAllData(db, keepMeta = false) {
   db.exec('BEGIN;');
   try {
     db.exec(`
-      DELETE FROM track_votes;
-      DELETE FROM tracks;
       DELETE FROM expenses;
       DELETE FROM settlement_marks;
       DELETE FROM notes;
@@ -237,8 +211,6 @@ export function seedDatabase(db) {
   db.exec('BEGIN;');
   try {
     db.exec(`
-      DELETE FROM track_votes;
-      DELETE FROM tracks;
       DELETE FROM expenses;
       DELETE FROM settlement_marks;
       DELETE FROM notes;
@@ -271,27 +243,6 @@ export function seedDatabase(db) {
     );
     for (const p of seed.participants) {
       insParticipant.run(p.name, p.role, p.color, p.note, now);
-    }
-
-    const insTrack = db.prepare(`
-      INSERT INTO tracks (title, artist, url, platform, embed_url, added_by, tags, votes, status, position, played_at, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const t of seed.tracks) {
-      insTrack.run(
-        t.title,
-        t.artist,
-        t.url,
-        t.platform,
-        t.embed_url,
-        t.added_by,
-        JSON.stringify(t.tags),
-        t.votes,
-        t.status,
-        t.position,
-        t.played_at,
-        now,
-      );
     }
 
     const insExpense = db.prepare(`
@@ -438,29 +389,6 @@ export function getSnapshot(db, clientId = '') {
   const tripMeta = db.prepare('SELECT * FROM trip_meta WHERE id = 1').get();
   const participants = db.prepare('SELECT * FROM participants ORDER BY id ASC').all();
 
-  const trackRows = db.prepare(`
-    SELECT * FROM tracks
-    ORDER BY
-      CASE status WHEN 'playing' THEN 0 WHEN 'queued' THEN 1 ELSE 2 END,
-      CASE status WHEN 'queued' THEN position ELSE 0 END ASC,
-      CASE status WHEN 'history' THEN played_at ELSE '' END DESC,
-      id ASC
-  `).all();
-
-  const myTrackVotes = new Map();
-  if (clientId) {
-    const rows = db.prepare('SELECT track_id, direction FROM track_votes WHERE client_id = ?').all(clientId);
-    for (const r of rows) {
-      myTrackVotes.set(r.track_id, r.direction);
-    }
-  }
-
-  const tracks = trackRows.map((t) => ({
-    ...t,
-    tags: safeJsonParse(t.tags, []),
-    myVote: myTrackVotes.get(t.id) || 0,
-  }));
-
   const rawExpenses = db.prepare('SELECT * FROM expenses ORDER BY date DESC, id DESC').all();
   const expenses = rawExpenses.map((e) => ({
     ...e,
@@ -523,7 +451,6 @@ export function getSnapshot(db, clientId = '') {
   return {
     tripMeta,
     participants,
-    tracks,
     expenses,
     settlementMarks,
     settlementSummary,

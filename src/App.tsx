@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
-  Music2,
   Wallet,
   StickyNote,
   Table2,
@@ -19,7 +18,6 @@ import type { AppState, ViewId } from './types';
 import { ApiError, apiRequest } from './lib/client';
 import { InviteGate } from './components/InviteGate';
 import { DashboardView } from './components/views/DashboardView';
-import { MusicView } from './components/views/MusicView';
 import { ExpensesView } from './components/views/ExpensesView';
 import { NotesView } from './components/views/NotesView';
 import { TablesView } from './components/views/TablesView';
@@ -40,7 +38,6 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Przegląd', shortLabel: 'Start', icon: LayoutDashboard, group: 'main' },
-  { id: 'music', label: 'Kolejka muzyczna', shortLabel: 'Muzyka', icon: Music2, group: 'main' },
   { id: 'expenses', label: 'Wydatki', shortLabel: 'Wydatki', icon: Wallet, group: 'main' },
   { id: 'notes', label: 'Notatki', shortLabel: 'Notatki', icon: StickyNote, group: 'main' },
   { id: 'tables', label: 'Tabele', shortLabel: 'Tabele', icon: Table2, group: 'main' },
@@ -128,15 +125,6 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }
 
-  async function handleNextTrack() {
-    try {
-      await apiRequest('/api/tracks/next', { method: 'POST' });
-      fetchState();
-    } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Błąd przełączania', 'error');
-    }
-  }
-
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface-page text-fg-secondary">
@@ -178,12 +166,9 @@ export default function App() {
     );
   }
 
-  const queuedCount = state.tracks.filter((t) => t.status === 'queued').length;
   const openPollsCount = state.polls.filter((p) => !p.closed).length;
-  const nowPlaying = state.tracks.find((t) => t.status === 'playing');
 
   function getCount(id: ViewId): number | null {
-    if (id === 'music' && queuedCount > 0) return queuedCount;
     if (id === 'expenses' && state && state.settlementSummary.transfers.length > 0) {
       return state.settlementSummary.transfers.length;
     }
@@ -191,7 +176,7 @@ export default function App() {
     return null;
   }
 
-  const mobilePrimaryNav: ViewId[] = ['dashboard', 'music', 'expenses', 'notes'];
+  const mobilePrimaryNav: ViewId[] = ['dashboard', 'expenses', 'notes', 'tables'];
 
   return (
     <div className="min-h-screen bg-surface-page text-fg-primary">
@@ -309,25 +294,6 @@ export default function App() {
         </nav>
 
         <div className="border-t border-line p-3 space-y-2">
-          {nowPlaying && (
-            <button
-              type="button"
-              onClick={() => navigate('music')}
-              className="flex w-full items-center gap-3 rounded-lg border border-line bg-surface-card px-3 py-2 text-left transition-colors duration-150 hover:border-line-strong"
-            >
-              <div className="flex h-3.5 shrink-0 items-end gap-0.5">
-                <span className="meter-bar meter-1 h-3.5 w-0.5 rounded-sm bg-accent" />
-                <span className="meter-bar meter-2 h-3.5 w-0.5 rounded-sm bg-accent" />
-                <span className="meter-bar meter-3 h-3.5 w-0.5 rounded-sm bg-accent" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-medium text-fg-primary">{nowPlaying.title}</div>
-                <div className="truncate text-xs text-fg-muted">
-                  {nowPlaying.artist || 'Teraz gra'}
-                </div>
-              </div>
-            </button>
-          )}
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -439,15 +405,6 @@ export default function App() {
               state={state}
               onNavigate={navigate}
               onOpenSettings={openSettings}
-              onNextTrack={handleNextTrack}
-            />
-          )}
-          {activeView === 'music' && (
-            <MusicView
-              tracks={state.tracks}
-              participants={state.participants}
-              onRefresh={fetchState}
-              onToast={pushToast}
             />
           )}
           {activeView === 'expenses' && (

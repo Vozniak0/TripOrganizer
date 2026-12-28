@@ -1,4 +1,3 @@
-import { SkipForward } from 'lucide-react';
 import type { AppState, ViewId } from '../../types';
 import {
   formatDatePl,
@@ -12,19 +11,15 @@ interface DashboardViewProps {
   state: AppState;
   onNavigate: (view: ViewId) => void;
   onOpenSettings: (tab?: 'trip' | 'share' | 'data') => void;
-  onNextTrack: () => void;
 }
 
 export function DashboardView({
   state,
   onNavigate,
   onOpenSettings,
-  onNextTrack,
 }: DashboardViewProps) {
-  const { tripMeta, participants, tracks, settlementSummary, packingItems, scheduleItems, polls, activity } = state;
+  const { tripMeta, participants, settlementSummary, packingItems, scheduleItems, polls, activity } = state;
   const countdown = getTripCountdown(tripMeta.start_date, tripMeta.end_date);
-  const nowPlaying = tracks.find((t) => t.status === 'playing');
-  const queuedCount = tracks.filter((t) => t.status === 'queued').length;
   const sharedPacking = packingItems.filter((i) => i.scope === 'shared');
   const packedSharedCount = sharedPacking.filter((i) => i.checked).length;
   const packedPct = sharedPacking.length > 0 ? Math.round((packedSharedCount / sharedPacking.length) * 100) : 0;
@@ -63,17 +58,17 @@ export function DashboardView({
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('music')}
+            onClick={() => onNavigate('expenses')}
             className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
           >
-            Wrzuć utwór
+            Dodaj wydatek
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('expenses')}
+            onClick={() => onNavigate('notes')}
             className="h-9 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary shadow-inset-top transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98]"
           >
-            Dodaj wydatek
+            Notatki
           </button>
           <button
             type="button"
@@ -123,15 +118,15 @@ export function DashboardView({
 
         <button
           type="button"
-          onClick={() => onNavigate('music')}
+          onClick={() => onNavigate('tables')}
           className="flex min-w-0 flex-col justify-between rounded-xl border border-line bg-surface-card p-4 text-left transition-colors duration-150 hover:border-line-strong sm:p-5"
         >
-          <span className="text-xs text-fg-muted">W kolejce</span>
+          <span className="text-xs text-fg-muted">Tabele</span>
           <span className="mt-2.5 font-mono text-2xl font-medium leading-none text-fg-primary tabular sm:mt-3 sm:text-[28px]">
-            {queuedCount}
+            {state.tables.length}
           </span>
           <span className="mt-2 truncate text-xs text-fg-muted sm:mt-2.5">
-            {nowPlaying ? nowPlaying.title : 'Brak utworu'}
+            {state.notes.length} notatek
           </span>
         </button>
 
@@ -153,61 +148,6 @@ export function DashboardView({
       {/* Asymmetric 2:1 main content */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          {/* Now Playing moment card */}
-          <section className="rounded-xl border border-line bg-surface-card p-5">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-3.5 items-end gap-0.5">
-                  <span className="meter-bar meter-1 h-3.5 w-0.5 rounded-sm bg-accent" />
-                  <span className="meter-bar meter-2 h-3.5 w-0.5 rounded-sm bg-accent" />
-                  <span className="meter-bar meter-3 h-3.5 w-0.5 rounded-sm bg-accent" />
-                </div>
-                <span className="text-xs font-medium text-fg-secondary">Teraz gra</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('music')}
-                className="text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary"
-              >
-                Otwórz kolejkę
-              </button>
-            </div>
-
-            {nowPlaying ? (
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <h2 className="truncate font-display text-xl font-medium text-fg-primary">
-                    {nowPlaying.title}
-                  </h2>
-                  <p className="mt-1 truncate text-sm text-fg-secondary">
-                    {nowPlaying.artist || 'Nieznany wykonawca'}
-                    <span className="mx-2 text-fg-muted">·</span>
-                    <span className="text-fg-muted">dodał(a) {nowPlaying.added_by}</span>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onNextTrack}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary shadow-inset-top transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98]"
-                >
-                  <SkipForward className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} />
-                  Następny
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-4 text-sm text-fg-secondary">
-                <span>Kolejka jest pusta</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('music')}
-                  className="h-8 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs font-medium text-fg-primary"
-                >
-                  Dodaj utwór
-                </button>
-              </div>
-            )}
-          </section>
-
           {/* Settlements table-style block */}
           <section className="rounded-xl border border-line bg-surface-card p-5">
             <div className="mb-4 flex items-center justify-between">

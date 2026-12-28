@@ -75,40 +75,31 @@ test('end-to-end API CRUD, role-based invite links, voting, settlements, tables 
   assert.equal(adminNet.adminInviteUrl, `https://wypad.example.com/join/${adminToken}`);
   assert.equal((await fetch(`${base}/api/export`, { headers: adminHeaders })).status, 200);
 
-  // Seed state check via member session
+  // Clean empty initial state check via member session
   const stateRes = await fetch(`${base}/api/state`, { headers: memberHeaders });
   assert.equal(stateRes.status, 200);
   const state = await stateRes.json();
-  assert.ok(state.participants.length >= 6);
-  assert.ok(state.tracks.length >= 5);
-  assert.ok(state.tables.length >= 3);
+  assert.equal(state.participants.length, 0);
+  assert.equal(state.tables.length, 0);
+  assert.equal(state.expenses.length, 0);
 
-  // Member CAN add track & vote toggle
-  const addTrackRes = await fetch(`${base}/api/tracks`, {
+  // Member CAN create a table and export CSV
+  const tbRes = await fetch(`${base}/api/tables`, {
     method: 'POST',
     headers: memberHeaders,
     body: JSON.stringify({
-      title: 'Test Track',
-      artist: 'DJ Test',
-      url: 'https://youtu.be/dQw4w9WgXcQ',
-      added_by: 'Ola',
-      tags: ['Banger'],
+      name: 'Test Tabela',
+      columns: [
+        { id: 'c1', label: 'Nazwa', type: 'text' },
+        { id: 'c2', label: 'Cena', type: 'currency' },
+      ],
+      rows: [{ id: 'r1', c1: 'Żółć', c2: 45.5 }],
     }),
   });
-  assert.equal(addTrackRes.status, 201);
-  const newTrack = await addTrackRes.json();
-  assert.equal(newTrack.platform, 'youtube');
-
-  const vote1 = await (await fetch(`${base}/api/tracks/${newTrack.id}/vote`, {
-    method: 'POST',
-    headers: memberHeaders,
-    body: JSON.stringify({ direction: 1 }),
-  })).json();
-  assert.equal(vote1.votes, 1);
-  assert.equal(vote1.myVote, 1);
-
-  // Member CAN export table CSV
-  const tb = state.tables[0];
+  assert.equal(tbRes.status, 201);
+  const tb = await tbRes.json();
   const csvRes = await fetch(`${base}/api/tables/${tb.id}/csv`, { headers: memberHeaders });
   assert.equal(csvRes.status, 200);
+  const csvText = await csvRes.text();
+  assert.ok(csvText.includes('Żółć'));
 });
