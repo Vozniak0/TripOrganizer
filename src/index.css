@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #141415;
+    color: #ededed;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs smaller than 16px */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-fill {
+    transform-origin: left center;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .view-enter {
+    animation: view-rise 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .safe-pb {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #141415;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c2c30;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a40;
+}
+
+@keyframes view-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Live audio level meter (transform only, calm amplitude) */
+@keyframes meter-pulse {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+.meter-bar {
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.meter-1 { animation: meter-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.meter-2 { animation: meter-pulse 720ms cubic-bezier(0.22, 1, 0.36, 1) 160ms infinite; }
+.meter-3 { animation: meter-pulse 1040ms cubic-bezier(0.22, 1, 0.36, 1) 280ms infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-1,
+  .meter-2,
+  .meter-3,
+  .view-enter {
+    animation: none;
+  }
+}

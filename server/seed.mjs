@@ -1,0 +1,477 @@
+import { parseMusicUrl } from './music.mjs';
+
+function isoOffsetDays(offset) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+function makeTrack(data) {
+  const parsed = parseMusicUrl(data.url || '');
+  return {
+    title: data.title,
+    artist: data.artist,
+    url: parsed.normalizedUrl || data.url || '',
+    platform: parsed.platform,
+    embed_url: parsed.embedUrl,
+    added_by: data.added_by,
+    tags: data.tags || [],
+    votes: data.votes ?? 0,
+    status: data.status || 'queued',
+    position: data.position ?? 0,
+    played_at: data.played_at || null,
+  };
+}
+
+export function buildSeedData() {
+  const startDay = isoOffsetDays(9);
+  const midDay = isoOffsetDays(10);
+  const endDay = isoOffsetDays(11);
+  const today = isoOffsetDays(0);
+  const yesterday = isoOffsetDays(-1);
+  const twoDaysAgo = isoOffsetDays(-2);
+
+  return {
+    tripMeta: {
+      title: 'Mazury Weekend — Giżycko',
+      location: 'Giżycko, ul. Żeglarska 14 (Domek nad Niegocinem)',
+      start_date: startDay,
+      end_date: endDay,
+      description:
+        'Trzy dni nad jeziorem, żaglówka, ognisko, grill i głośna playlista. Wpisujcie pomysły na piosenki, wydatki i rzeczy do zabrania.',
+      accent_label: 'WYPAD 2026',
+    },
+
+    participants: [
+      { name: 'Maja', role: 'Organizator', color: '#b8ff00', note: 'Ma kontakt do właściciela domku' },
+      { name: 'Kacper', role: 'Kierowca', color: '#38bdf8', note: 'Skoda Octavia — 4 wolne miejsca' },
+      { name: 'Ola', role: 'DJ', color: '#f472b6', note: 'Ogarnia głośnik JBL Boombox' },
+      { name: 'Bartek', role: 'Kucharz', color: '#fb923c', note: 'Specjalista od grilla i karkówki' },
+      { name: 'Zosia', role: 'Uczestnik', color: '#a78bfa', note: 'Zabiera aparat i planszówki' },
+      { name: 'Michał', role: 'Kierowca', color: '#34d399', note: 'Golf — wyjazd z Mokotowa ok. 14:30' },
+    ],
+
+    tracks: [
+      makeTrack({
+        title: 'Midnight City',
+        artist: 'M83',
+        url: 'https://www.youtube.com/watch?v=dX3k_QDnzHE',
+        added_by: 'Ola',
+        tags: ['Klasyk', 'Banger'],
+        votes: 5,
+        status: 'playing',
+        position: 0,
+        played_at: new Date(Date.now() - 120000).toISOString(),
+      }),
+      makeTrack({
+        title: 'Losing It',
+        artist: 'FISHER',
+        url: 'https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6',
+        added_by: 'Kacper',
+        tags: ['Techno', 'Banger'],
+        votes: 4,
+        status: 'queued',
+        position: 1,
+      }),
+      makeTrack({
+        title: 'Blinding Lights',
+        artist: 'The Weeknd',
+        url: 'https://www.youtube.com/watch?v=4NRXx6U8ABQ',
+        added_by: 'Maja',
+        tags: ['Klasyk', 'Disco'],
+        votes: 3,
+        status: 'queued',
+        position: 2,
+      }),
+      makeTrack({
+        title: 'Tamagotchi',
+        artist: 'TACONAFIDE',
+        url: 'https://www.youtube.com/watch?v=y2m6Z8q9v6E',
+        added_by: 'Bartek',
+        tags: ['Hip-Hop', 'Warm-up'],
+        votes: 3,
+        status: 'queued',
+        position: 3,
+      }),
+      makeTrack({
+        title: 'Riptide',
+        artist: 'Vance Joy',
+        url: 'https://www.youtube.com/watch?v=uJ_1HMAGb4k',
+        added_by: 'Zosia',
+        tags: ['Chill', 'Ognisko'],
+        votes: 2,
+        status: 'queued',
+        position: 4,
+      }),
+      makeTrack({
+        title: 'Fred again.. — Delilah (pull me out of this)',
+        artist: 'Fred again..',
+        url: 'https://www.youtube.com/watch?v=6MAzUT1YhWE',
+        added_by: 'Ola',
+        tags: ['Nocny', 'Banger'],
+        votes: 4,
+        status: 'queued',
+        position: 5,
+      }),
+      makeTrack({
+        title: 'Do I Wanna Know?',
+        artist: 'Arctic Monkeys',
+        url: 'https://www.youtube.com/watch?v=bpOSxM0rNPM',
+        added_by: 'Michał',
+        tags: ['Warm-up', 'Klasyk'],
+        votes: 1,
+        status: 'queued',
+        position: 6,
+      }),
+      makeTrack({
+        title: 'One More Time',
+        artist: 'Daft Punk',
+        url: 'https://www.youtube.com/watch?v=FGBhQbmPwH8',
+        added_by: 'Maja',
+        tags: ['Disco', 'Klasyk'],
+        votes: 5,
+        status: 'history',
+        position: 0,
+        played_at: new Date(Date.now() - 480000).toISOString(),
+      }),
+      makeTrack({
+        title: 'Intro',
+        artist: 'The xx',
+        url: 'https://www.youtube.com/watch?v=ve1RgXPWTdk',
+        added_by: 'Zosia',
+        tags: ['Chill', 'Nocny'],
+        votes: 2,
+        status: 'history',
+        position: 0,
+        played_at: new Date(Date.now() - 900000).toISOString(),
+      }),
+    ],
+
+    expenses: [
+      {
+        title: 'Zaliczka za domek nad Niegocinem',
+        amount_grosz: 180000,
+        category: 'Nocleg',
+        date: twoDaysAgo,
+        paid_by: 'Maja',
+        participants: ['Maja', 'Kacper', 'Ola', 'Bartek', 'Zosia', 'Michał'],
+        note: '2 noce, pełna zaliczka przelana właścicielowi',
+      },
+      {
+        title: 'Zakupy startowe na grilla i śniadania',
+        amount_grosz: 48650,
+        category: 'Jedzenie',
+        date: yesterday,
+        paid_by: 'Bartek',
+        participants: ['Maja', 'Kacper', 'Ola', 'Bartek', 'Zosia', 'Michał'],
+        note: 'Biedronka + lokalna masarnia',
+      },
+      {
+        title: 'Paliwo (auto Kacpra — pełny bak)',
+        amount_grosz: 31200,
+        category: 'Transport',
+        date: today,
+        paid_by: 'Kacper',
+        participants: ['Maja', 'Kacper', 'Ola', 'Bartek'],
+        note: 'Dzielimy na 4 osoby z jego auta',
+      },
+      {
+        title: 'Napojówka i lód na piątek',
+        amount_grosz: 27400,
+        category: 'Napoje',
+        date: today,
+        paid_by: 'Ola',
+        participants: ['Maja', 'Kacper', 'Ola', 'Bartek', 'Zosia', 'Michał'],
+        note: 'Lód w kostkach, tonik, bezalko',
+      },
+      {
+        title: 'Rezerwacja kajaków (sobota)',
+        amount_grosz: 24000,
+        category: 'Atrakcje',
+        date: today,
+        paid_by: 'Zosia',
+        participants: ['Maja', 'Ola', 'Zosia', 'Michał'],
+        note: '2 dwójki na 4 godziny',
+      },
+      {
+        title: 'Drewno do ogniska i podpałka',
+        amount_grosz: 9000,
+        category: 'Zakupy',
+        date: today,
+        paid_by: 'Michał',
+        participants: ['Maja', 'Kacper', 'Ola', 'Bartek', 'Zosia', 'Michał'],
+        note: '3 worki suchego drewna',
+      },
+    ],
+
+    settlementMarks: [
+      {
+        from_name: 'Kacper',
+        to_name: 'Maja',
+        amount_grosz: 10000,
+        note: 'Pierwsza część zaliczki za domek',
+      },
+    ],
+
+    notes: [
+      {
+        title: 'Kod do bramki i Wi-Fi',
+        content: 'Bramka: 4815#\nDrzwi domku: kluczyk w skrytce przy tarasie (kod 2099)\nWi-Fi: Mazury_Domek_5G\nHasło: niegocin2026',
+        color: 'lime',
+        pinned: 1,
+        author: 'Maja',
+      },
+      {
+        title: 'Godziny wyjazdu i zbiórka',
+        content: 'Auto Kacpra (Maja, Kacper, Ola, Bartek): start 14:00 spod Metra Wilanowska.\nAuto Michała (Michał, Zosia): start 14:30 z Mokotowa.\nSpotykamy się wszyscy przy Lidlu w Giżycku na ostatnie zakupy.',
+        color: 'sky',
+        pinned: 1,
+        author: 'Kacper',
+      },
+      {
+        title: 'Alergie i preferencje jedzeniowe',
+        content: 'Zosia — wege (osobne tacki na grilla!)\nBartek — bez orzechów.\nReszta je wszystko, kawa czarna + mleko owsiane na rano.',
+        color: 'amber',
+        pinned: 0,
+        author: 'Bartek',
+      },
+      {
+        title: 'Sprzęt audio & klimat',
+        content: 'Zabieramy JBL Boombox + 2 powerbanki 20 000 mAh.\nPo 22:00 przenosimy głośnik do środka albo ciszej na tarasie — sąsiedzi są 40 m dalej.\nWrzucajcie kawałki do zakładki Kolejka muzyczna.',
+        color: 'violet',
+        pinned: 0,
+        author: 'Ola',
+      },
+      {
+        title: 'Pomysły na sobotę przy deszczu',
+        content: '1. Twierdza Boyen\n2. Turniej w planszówki i kalambury\n3. Sauna i jacuzzi przy przystani (sprawdzić wolny slot)\n4. Wspólne gotowanie curry',
+        color: 'neutral',
+        pinned: 0,
+        author: 'Zosia',
+      },
+      {
+        title: 'Ważne telefony',
+        content: 'Właściciel domku (Pan Marek): +48 601 234 567\nWypożyczalnia kajaków: +48 502 888 120\nTaxi Giżycko: 87 428 50 50',
+        color: 'rose',
+        pinned: 0,
+        author: 'Maja',
+      },
+    ],
+
+    customTables: [
+      {
+        name: 'Zakupy na grilla',
+        description: 'Kto co kupuje przed wyjazdem i ile to mniej więcej kosztuje',
+        icon: 'shopping',
+        columns: [
+          { id: 'item', label: 'Produkt', type: 'text' },
+          { id: 'qty', label: 'Ilość', type: 'number' },
+          { id: 'cost', label: 'Szac. koszt', type: 'currency' },
+          { id: 'owner', label: 'Kto kupuje', type: 'person' },
+          { id: 'status', label: 'Status', type: 'status', options: ['Do kupienia', 'W koszyku', 'Kupione'] },
+          { id: 'done', label: 'Spakowane', type: 'checkbox' },
+        ],
+        rows: [
+          { id: 'r1', item: 'Karkówka marynowana', qty: 3, cost: 115, owner: 'Bartek', status: 'Kupione', done: true },
+          { id: 'r2', item: 'Ser halloumi i warzywa (wege)', qty: 4, cost: 72, owner: 'Zosia', status: 'Do kupienia', done: false },
+          { id: 'r3', item: 'Pieczywo, bułki, bagietki czosnkowe', qty: 6, cost: 48, owner: 'Maja', status: 'W koszyku', done: false },
+          { id: 'r4', item: 'Węgiel drzewny i rozpałka', qty: 2, cost: 54, owner: 'Michał', status: 'Kupione', done: true },
+          { id: 'r5', item: 'Ketchup, musztarda, sos BBQ', qty: 3, cost: 36, owner: 'Ola', status: 'Do kupienia', done: false },
+          { id: 'r6', item: 'Woda gaz/niegaz + lód', qty: 5, cost: 65, owner: 'Kacper', status: 'Kupione', done: true },
+        ],
+      },
+      {
+        name: 'Samochody i miejsca',
+        description: 'Organizacja przejazdu w obie strony i podział bagażników',
+        icon: 'car',
+        columns: [
+          { id: 'car', label: 'Samochód', type: 'text' },
+          { id: 'driver', label: 'Kierowca', type: 'person' },
+          { id: 'seats', label: 'Wolne miejsca', type: 'number' },
+          { id: 'passengers', label: 'Pasażerowie', type: 'text' },
+          { id: 'depart', label: 'Data wyjazdu', type: 'date' },
+          { id: 'status', label: 'Stan', type: 'status', options: ['Planowane', 'Komplet', 'W trasie'] },
+        ],
+        rows: [
+          { id: 'c1', car: 'Skoda Octavia Kombi', driver: 'Kacper', seats: 0, passengers: 'Maja, Ola, Bartek', depart: startDay, status: 'Komplet' },
+          { id: 'c2', car: 'VW Golf VII', driver: 'Michał', seats: 2, passengers: 'Zosia', depart: startDay, status: 'Planowane' },
+        ],
+      },
+      {
+        name: 'Podział pokoi',
+        description: 'Rozkład sypialni w domku nad Niegocinem',
+        icon: 'bed',
+        columns: [
+          { id: 'room', label: 'Pokój', type: 'text' },
+          { id: 'beds', label: 'Łóżka', type: 'number' },
+          { id: 'who', label: 'Kto śpi', type: 'text' },
+          { id: 'balcony', label: 'Taras / Widok', type: 'checkbox' },
+          { id: 'status', label: 'Potwierdzone', type: 'status', options: ['Propozycja', 'Zaklepane'] },
+        ],
+        rows: [
+          { id: 'p1', room: 'Sypialnia 1 (piętro)', beds: 2, who: 'Maja, Ola', balcony: true, status: 'Zaklepane' },
+          { id: 'p2', room: 'Sypialnia 2 (piętro)', beds: 2, who: 'Kacper, Bartek', balcony: false, status: 'Zaklepane' },
+          { id: 'p3', room: 'Pokój z widokiem (parter)', beds: 2, who: 'Zosia, Michał', balcony: true, status: 'Propozycja' },
+        ],
+      },
+    ],
+
+    scheduleItems: [
+      {
+        day_date: startDay,
+        time_start: '14:00',
+        time_end: '17:30',
+        title: 'Wyjazd z Warszawy do Giżycka',
+        location: 'Metro Wilanowska → Giżycko',
+        category: 'Transport',
+        description: 'Postój na kawę w połowie trasy w Ostrołęce.',
+        map_url: 'https://maps.google.com/?q=Giżycko',
+      },
+      {
+        day_date: startDay,
+        time_start: '18:00',
+        time_end: '19:00',
+        title: 'Zameldowanie i wybór pokoi',
+        location: 'ul. Żeglarska 14, Giżycko',
+        category: 'Nocleg',
+        description: 'Odbiór kluczy, szybkie zakupy w Lidlu po drodze.',
+        map_url: '',
+      },
+      {
+        day_date: startDay,
+        time_start: '20:00',
+        time_end: '23:30',
+        title: 'Grill powitalny i ognisko',
+        location: 'Taras przy domku',
+        category: 'Jedzenie',
+        description: 'Odpalamy kolejkę muzyczną, testujemy głośnik i integrację.',
+        map_url: '',
+      },
+      {
+        day_date: midDay,
+        time_start: '09:30',
+        time_end: '10:30',
+        title: 'Wspólne śniadanie i kawa na pomoście',
+        location: 'Pomost przy Niegocinie',
+        category: 'Jedzenie',
+        description: 'Jajecznica, tosty, kawa przelewowa i mleko owsiane.',
+        map_url: '',
+      },
+      {
+        day_date: midDay,
+        time_start: '11:30',
+        time_end: '15:30',
+        title: 'Kajaki / żaglówka po Niegocinie',
+        location: 'Marina Giżycko',
+        category: 'Atrakcja',
+        description: 'Rezerwacja na nazwisko Zosia. Warto wziąć wodoodporne etui.',
+        map_url: 'https://maps.google.com/?q=Marina+Giżycko',
+      },
+      {
+        day_date: midDay,
+        time_start: '18:00',
+        time_end: '20:00',
+        title: 'Kolacja na mieście',
+        location: 'Do ustalenia w ankiecie',
+        category: 'Jedzenie',
+        description: 'Głosujemy w zakładce Ankiety.',
+        map_url: '',
+      },
+      {
+        day_date: midDay,
+        time_start: '21:30',
+        time_end: '02:00',
+        title: 'Nocne party & DJ set ekipy',
+        location: 'Domek nad Niegocinem',
+        category: 'Impreza',
+        description: 'Najlepsze bangery z głosowania w kolejce muzycznej.',
+        map_url: '',
+      },
+      {
+        day_date: endDay,
+        time_start: '10:30',
+        time_end: '12:00',
+        title: 'Późne śniadanie i sprzątanie',
+        location: 'Domek',
+        category: 'Nocleg',
+        description: 'Opróżniamy lodówkę, oddajemy klucze do 12:30.',
+        map_url: '',
+      },
+      {
+        day_date: endDay,
+        time_start: '13:00',
+        time_end: '16:30',
+        title: 'Powrót do domu',
+        location: 'Giżycko → Warszawa',
+        category: 'Transport',
+        description: 'Rozliczenie paliwa po powrocie w zakładce Wydatki.',
+        map_url: '',
+      },
+    ],
+
+    polls: [
+      {
+        question: 'Gdzie idziemy na kolację w sobotę?',
+        multiple: 0,
+        closed: 0,
+        created_by: 'Maja',
+        options: [
+          { id: 'opt1', label: 'Tawerna Marina (ryba & burgery)' },
+          { id: 'opt2', label: 'Pizzeria w porcie + lody' },
+          { id: 'opt3', label: 'Zostajemy w domku i robimy makarony' },
+        ],
+        seedVotes: [
+          { client_id: 'seed-1', option_id: 'opt1' },
+          { client_id: 'seed-2', option_id: 'opt1' },
+          { client_id: 'seed-3', option_id: 'opt2' },
+          { client_id: 'seed-4', option_id: 'opt3' },
+        ],
+      },
+      {
+        question: 'Jaka aktywność na sobotę rano (poza kajakami)?',
+        multiple: 1,
+        closed: 0,
+        created_by: 'Zosia',
+        options: [
+          { id: 'a1', label: 'Rowerki wokół jeziora' },
+          { id: 'a2', label: 'Sauna nad brzegiem' },
+          { id: 'a3', label: 'Twierdza Boyen' },
+          { id: 'a4', label: 'Spanie do 11:00' },
+        ],
+        seedVotes: [
+          { client_id: 'seed-1', option_id: 'a2' },
+          { client_id: 'seed-2', option_id: 'a2' },
+          { client_id: 'seed-2', option_id: 'a4' },
+          { client_id: 'seed-3', option_id: 'a1' },
+          { client_id: 'seed-4', option_id: 'a4' },
+        ],
+      },
+    ],
+
+    packingItems: [
+      { label: 'Głośnik Bluetooth + ładowarka', scope: 'shared', owner: 'Ola', category: 'Elektronika', qty: '1 szt.', checked: 1 },
+      { label: 'Przedłużacz / listwa zasilająca', scope: 'shared', owner: 'Kacper', category: 'Elektronika', qty: '2 szt.', checked: 0 },
+      { label: 'Apteczka (plastry, ibuprofen, elektrolity)', scope: 'shared', owner: 'Maja', category: 'Zdrowie', qty: '1 zestaw', checked: 1 },
+      { label: 'Planszówki i karty', scope: 'shared', owner: 'Zosia', category: 'Impreza', qty: '3 gry', checked: 1 },
+      { label: 'Kawa ziarnista + kawiarka', scope: 'shared', owner: 'Bartek', category: 'Kuchnia', qty: '500 g', checked: 0 },
+      { label: 'Worki na śmieci i ręcznik papierowy', scope: 'shared', owner: '', category: 'Kuchnia', qty: '2 rolki', checked: 0 },
+      { label: 'Lampki LED / girlanda na taras', scope: 'shared', owner: 'Ola', category: 'Impreza', qty: '1 szt.', checked: 0 },
+      { label: 'Spray na komary i kleszcze', scope: 'shared', owner: 'Michał', category: 'Zdrowie', qty: '2 szt.', checked: 0 },
+      { label: 'Dowód osobisty / prawo jazdy', scope: 'personal', owner: '', category: 'Dokumenty', qty: '1', checked: 0 },
+      { label: 'Strój kąpielowy i ręcznik szybkoschnący', scope: 'personal', owner: '', category: 'Ubrania', qty: '1', checked: 0 },
+      { label: 'Bluza / kurtka przeciwdeszczowa', scope: 'personal', owner: '', category: 'Ubrania', qty: '1', checked: 0 },
+      { label: 'Okulary przeciwsłoneczne i krem UV', scope: 'personal', owner: '', category: 'Higiena', qty: '1', checked: 0 },
+      { label: 'Ładowarka do telefonu + powerbank', scope: 'personal', owner: '', category: 'Elektronika', qty: '1', checked: 1 },
+      { label: 'Klapki pod prysznic i na pomost', scope: 'personal', owner: '', category: 'Ubrania', qty: '1 para', checked: 0 },
+    ],
+
+    activity: [
+      { type: 'music', summary: 'Ola wrzuciła „Fred again.. — Delilah” do kolejki', actor: 'Ola' },
+      { type: 'expense', summary: 'Kacper dodał wydatek: Paliwo (312,00 zł)', actor: 'Kacper' },
+      { type: 'poll', summary: 'Maja otworzyła ankietę: Gdzie idziemy na kolację w sobotę?', actor: 'Maja' },
+      { type: 'table', summary: 'Bartek zaktualizował tabelę: Zakupy na grilla', actor: 'Bartek' },
+      { type: 'note', summary: 'Maja przypięła notatkę: Kod do bramki i Wi-Fi', actor: 'Maja' },
+    ],
+  };
+}

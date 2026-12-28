@@ -1,0 +1,18 @@
+{
+  "name": "Wypad — Organizator wyjazdu",
+  "short_name": "Wypad",
+  "description": "Kolejka muzyczna, wydatki, notatki, tabele i plan wyjazdu ze znajomymi",
+  "lang": "pl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141415",
+  "theme_color": "#141415",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

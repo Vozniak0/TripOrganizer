@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output & TypeScript cache
+dist/
+*.tsbuildinfo
+
+# Local database & generated secrets
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Environment variables (keep example template)
+.env
+.env.*
+!.env.example
+
+# Logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
