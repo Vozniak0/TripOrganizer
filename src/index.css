@@ -33,14 +33,14 @@
     outline: 2px solid #b2e62e;
     outline-offset: 2px;
   }
+}
 
-  /* Prevent iOS Safari auto-zoom when focusing inputs smaller than 16px */
-  @media (max-width: 639px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px;
-    }
+/* Prevent iOS Safari auto-zoom when focusing inputs (must live outside @layer base to beat text-sm/text-xs) */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 
