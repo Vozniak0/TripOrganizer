@@ -369,8 +369,8 @@ export default function App() {
                   key={id}
                   type="button"
                   onClick={() => navigate(id)}
-                  className={`flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
-                    active ? 'bg-surface-raised font-medium text-fg-primary' : 'text-fg-muted'
+                  className={`relative flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
+                    active ? 'font-medium text-fg-primary' : 'text-fg-muted'
                   }`}
                 >
                   <Icon
@@ -378,20 +378,26 @@ export default function App() {
                     strokeWidth={1.5}
                   />
                   <span>{item.shortLabel}</span>
+                  {active && (
+                    <span className="absolute inset-x-3 -bottom-1.5 h-0.5 rounded-full bg-accent" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
             <button
               type="button"
               onClick={() => setMoreDrawerOpen(true)}
-              className={`flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
+              className={`relative flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
                 !mobilePrimaryNav.includes(activeView)
-                  ? 'bg-surface-raised font-medium text-fg-primary'
+                  ? 'font-medium text-fg-primary'
                   : 'text-fg-muted'
               }`}
             >
               <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span>Więcej</span>
+              {!mobilePrimaryNav.includes(activeView) && (
+                <span className="absolute inset-x-3 -bottom-1.5 h-0.5 rounded-full bg-accent" aria-hidden="true" />
+              )}
             </button>
           </div>
         </nav>

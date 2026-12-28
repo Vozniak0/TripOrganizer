@@ -19,7 +19,7 @@ export default {
         fg: {
           primary: '#ededed',
           secondary: '#a1a1a6',
-          muted: '#85858b',
+          muted: '#94949a',
         },
         accent: {
           DEFAULT: '#b2e62e',
@@ -32,8 +32,8 @@ export default {
           soft: 'rgba(76, 195, 138, 0.10)',
         },
         negative: {
-          DEFAULT: '#e5484d',
-          soft: 'rgba(229, 72, 77, 0.10)',
+          DEFAULT: '#f06064',
+          soft: 'rgba(240, 96, 100, 0.12)',
         },
       },
       fontFamily: {

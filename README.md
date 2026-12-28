@@ -1,32 +1,31 @@
-# Wypad — Organizator wyjazdu ze znajomymi
+# Wypad
 
-Nowoczesna, ciemna aplikacja webowa (PWA, mobile-first) do wspólnej organizacji wyjazdu ze znajomymi. Działa z synchronizacją na żywo (SSE), wbudowaną bazą SQLite (`node:sqlite`) oraz dostępem przez tajne linki zaproszenia z podziałem na role **uczestnika** i **organizatora**.
+Aplikacja webowa do organizacji wyjazdu ze znajomymi. Działa z synchronizacją na żywo (SSE), wbudowaną bazą SQLite (`node:sqlite`) i dostępem przez dwa linki zaproszenia: dla uczestnika i dla organizatora.
 
 ## Funkcje
 
-- **Przegląd (Dashboard)** — podsumowanie wyjazdu, odliczanie, szybkie akcje, mini „Teraz gra”, skrót rozliczeń, najbliższy plan, aktywna ankieta i ostatnia aktywność.
-- **Kolejka muzyczna** — dodawanie utworów z **YouTube i Spotify** (z osadzonym odtwarzaczem dla „Teraz gra”), głosowanie góra/dół (1 głos na urządzenie), przeciąganie kolejności (drag & drop + strzałki na telefonie), tagi klimatu oraz historia zagranych z przywracaniem.
-- **Wydatki i rozliczenia (PLN)** — liczenie na pełnych groszach, równy podział na wybrane osoby, optymalizacja przelewów „Kto komu ile”, numery **BLIK** przy uczestnikach (kopiowanie 1 kliknięciem), **kopiowanie podsumowania na WhatsApp/Messenger**, oznaczanie jako **Rozliczone**, historia zmian wydatków (audit log) oraz **eksport CSV** (BOM UTF-8).
-- **Notatki** — kolorowe karteczki tekstowe, przypinanie na górze, wyszukiwarka, filtrowanie po kolorze, autor.
-- **Tabele** — elastyczne arkusze z typami kolumn (`tekst`, `liczba`, `kwota PLN`, `checkbox`, `status`, `data`, `osoba`), widokiem **kart na telefonie** i pełną siatką na desktopie, edycją inline, sortowaniem, filtrowaniem, sumowaniem, szablonami oraz **eksportem CSV**.
-- **Harmonogram** — oś czasu podzielona na dni z godzinami, lokalizacjami, kategoriami i linkami do map.
-- **Ankiety i głosowania** — pojedynczy lub wielokrotny wybór, zamykanie/otwieranie, live procenty (1 głos na urządzenie).
-- **Lista pakowania** — podział na rzeczy wspólne i indywidualne, kategorie, ilości, pasek postępu i czyszczenie spakowanych.
-- **Ekipa** — uczestnicy z awatarami, rolami, numerem BLIK i szybkim bilansem wydatków.
-- **PWA** — manifest, ikona i lekki service worker („Dodaj do ekranu głównego”).
+- Przegląd: podsumowanie wyjazdu, odliczanie do startu, skrót rozliczeń, najbliższy plan, aktywna ankieta i ostatnia aktywność.
+- Wydatki i rozliczenia (PLN): liczenie na groszach, równy podział na wybrane osoby, optymalizacja przelewów „Kto komu ile”, numery BLIK przy uczestnikach, kopiowanie podsumowania na WhatsApp/Messenger, oznaczanie jako rozliczone, historia zmian i eksport CSV (UTF-8 BOM).
+- Notatki: kolorowe karteczki tekstowe z przypinaniem, wyszukiwarką i filtrem kolorów.
+- Tabele: własne kolumny (`tekst`, `liczba`, `kwota PLN`, `checkbox`, `status`, `data`, `osoba`), widok kart na telefonie i siatka na desktopie, edycja inline, sortowanie, filtrowanie, sumowanie, szablony i eksport CSV.
+- Harmonogram: plan podzielony na dni z godzinami, miejscami, kategoriami i linkami do map.
+- Ankiety: pojedynczy lub wielokrotny wybór, zamykanie i otwieranie, jeden głos na urządzenie.
+- Lista pakowania: rzeczy wspólne i indywidualne, kategorie, ilości, pasek postępu i usuwanie zaznaczonych.
+- Ekipa: lista uczestników z awatarami, rolami, numerem BLIK i bilansem wydatków.
+- PWA: manifest, ikona i lekki service worker do przypięcia na ekranie głównym.
 
 ## Autoryzacja i role
 
-Aplikacja korzysta z **dwóch tajnych linków zaproszenia** (`/join/<token>`) ustawiających podpisane ciasteczko sesji `HttpOnly; SameSite=Lax` (z flagą `Secure` przy HTTPS):
+Dostęp działa przez dwa linki `/join/<token>`, które ustawiają podpisane ciasteczko sesji `HttpOnly; SameSite=Lax` (z flagą `Secure` przy HTTPS):
 
-- **Link uczestnika (`INVITE_TOKEN`)** — codzienna obsługa wyjazdu. Uczestnik może edytować/usuwać wyłącznie własne wpisy w wydatkach i nie ma dostępu do ustawień wyjazdu, kopii zapasowej ani czyszczenia danych.
-- **Link organizatora (`ADMIN_TOKEN`)** — pełny dostęp, w tym edycja ustawień wyjazdu, eksport kopii JSON, reset/czyszczenie bazy, podgląd obu linków oraz rotacja linku uczestnika z poziomu UI (**Link i QR → Nowy link uczestnika**).
+- `INVITE_TOKEN` (uczestnik): codzienna obsługa wyjazdu. Uczestnik może edytować i usuwać tylko własne wpisy w wydatkach. Nie ma dostępu do ustawień wyjazdu, kopii zapasowej ani czyszczenia danych.
+- `ADMIN_TOKEN` (organizator): pełny dostęp, w tym edycja ustawień wyjazdu, eksport kopii JSON, reset i czyszczenie bazy, podgląd obu linków oraz generowanie nowego linku uczestnika w panelu Link i QR.
 
-Serwer posiada wbudowany rate limiting na `/join/<token>` (20 prób/min/IP) oraz operacje zapisu API (120/min/IP), a także nagłówki bezpieczeństwa (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
+Serwer limituje liczbę żądań na `/join/<token>` (20/min na IP) i zapisy API (120/min na IP) oraz wysyła nagłówki `X-Content-Type-Options`, `X-Frame-Options` i `Referrer-Policy`.
 
 ## Wymagania
 
-- **Node.js 22.5+** (testowane na Node 24.18 — wykorzystuje wbudowany moduł `node:sqlite`).
+Node.js 22.5 lub nowszy (testowane na Node 24.18, korzysta z wbudowanego `node:sqlite`).
 
 ## Konfiguracja i uruchomienie
 
@@ -41,7 +40,7 @@ PORT=3001
 DB_PATH=./data/wypad.sqlite
 ```
 
-> Jeśli nie podasz `INVITE_TOKEN`, `ADMIN_TOKEN` lub `SESSION_SECRET`, serwer wygeneruje je automatycznie przy pierwszym starcie i zapisze w katalogu `data/` (ignorowanym przez Git).
+Jeśli nie podasz `INVITE_TOKEN`, `ADMIN_TOKEN` lub `SESSION_SECRET`, serwer wygeneruje je przy pierwszym starcie i zapisze w katalogu `data/` (ignorowanym przez Git).
 
 ```bash
 npm install
@@ -49,14 +48,14 @@ npm run build
 npm start
 ```
 
-Po starcie serwer wypisze w konsoli oba linki zaproszenia (uczestnika i organizatora).
+Po starcie serwer wypisze w konsoli oba linki zaproszenia.
 
 ## Tryb developerski
 
 W dwóch terminalach:
 
 ```bash
-npm run dev:server   # backend API + SSE na porcie 3001
+npm run dev:server   # backend API i SSE na porcie 3001
 npm run dev          # Vite dev server na porcie 5173 z proxy /api
 ```
 
@@ -66,4 +65,4 @@ npm run dev          # Vite dev server na porcie 5173 z proxy /api
 npm test
 ```
 
-Uruchamia testy jednostkowe i integracyjne (parser linków YouTube/Spotify, silnik rozliczeń na groszach, autoryzacja i role `/join/<token>`, blokady `403`, CRUD, głosowania, eksport CSV oraz QR).
+Uruchamia testy silnika rozliczeń na groszach, autoryzacji i ról `/join/<token>`, blokad `403`, pustego stanu startowego oraz eksportu CSV.

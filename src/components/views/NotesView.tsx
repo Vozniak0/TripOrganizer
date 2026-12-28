@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pin, Search, Trash2, Pencil } from 'lucide-react';
+import { Pin, Search, Trash2, Pencil, Copy } from 'lucide-react';
 import type { Note, NoteColor, Participant } from '../../types';
 import { apiRequest, formatRelativeTime } from '../../lib/client';
 import { Modal } from '../ui/Modal';
@@ -115,6 +115,16 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
     }
   }
 
+  async function copyNote(note: Note) {
+    const text = note.content ? `${note.title}\n${note.content}` : note.title;
+    try {
+      await navigator.clipboard.writeText(text);
+      onToast('Skopiowano notatkę', 'success');
+    } catch {
+      onToast('Nie udało się skopiować notatki', 'error');
+    }
+  }
+
   function renderCard(note: Note) {
     const theme = NOTE_COLORS[note.color] || NOTE_COLORS.neutral;
     return (
@@ -139,8 +149,17 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
             <div className="flex shrink-0 items-center gap-0.5">
               <button
                 type="button"
+                onClick={() => copyNote(note)}
+                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary sm:h-7 sm:w-7"
+                title="Kopiuj treść"
+                aria-label="Kopiuj notatkę"
+              >
+                <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
                 onClick={() => togglePin(note)}
-                className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-150 ${
+                className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150 sm:h-7 sm:w-7 ${
                   note.pinned
                     ? 'text-accent'
                     : 'text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
@@ -152,7 +171,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
               <button
                 type="button"
                 onClick={() => openEdit(note)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary sm:h-7 sm:w-7"
                 title="Edytuj"
               >
                 <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -160,7 +179,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
               <button
                 type="button"
                 onClick={() => handleDelete(note)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative sm:h-7 sm:w-7"
                 title="Usuń"
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -170,7 +189,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
 
           <p
             onClick={() => openEdit(note)}
-            className="cursor-pointer whitespace-pre-wrap text-[13px] leading-relaxed text-fg-secondary"
+            className="line-clamp-4 cursor-pointer whitespace-pre-wrap text-[13px] leading-relaxed text-fg-secondary sm:line-clamp-none"
           >
             {note.content || 'Brak treści'}
           </p>
@@ -201,7 +220,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
         <button
           type="button"
           onClick={openNew}
-          className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+          className="h-10 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] sm:h-9 sm:w-auto"
         >
           Nowa notatka
         </button>

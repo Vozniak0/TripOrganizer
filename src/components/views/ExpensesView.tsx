@@ -258,7 +258,7 @@ export function ExpensesView({
           <button
             type="button"
             onClick={openNew}
-            className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+            className="h-10 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] sm:h-9 sm:flex-none"
           >
             Dodaj wydatek
           </button>
@@ -349,7 +349,7 @@ export function ExpensesView({
                     <button
                       type="button"
                       onClick={() => markSettled(tr)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs font-medium text-fg-primary transition-colors duration-150 hover:border-positive/40 hover:text-positive active:scale-[0.98]"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:border-positive/40 hover:text-positive active:scale-[0.98] sm:h-8 sm:px-3"
                     >
                       <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
                       Rozliczone
