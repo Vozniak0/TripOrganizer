@@ -20,13 +20,34 @@ export function Modal({
   maxWidthClass = 'max-w-lg',
 }: ModalProps) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -35,7 +56,7 @@ export function Modal({
       document.body.style.overflow = '';
       previousFocusRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -48,10 +69,10 @@ export function Modal({
       aria-labelledby={titleId}
     >
       <div
-        className={`relative w-full ${maxWidthClass} safe-pb max-h-[calc(100dvh-1.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-line-strong bg-surface-card p-4 pt-3 sm:p-6`}
+        ref={dialogRef}
+        className={`relative w-full ${maxWidthClass} safe-pb max-h-[calc(100dvh-1.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-line-strong bg-surface-card p-5 sm:p-6`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <h2 id={titleId} className="font-display text-lg font-medium text-fg-primary">

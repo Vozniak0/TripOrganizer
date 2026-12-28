@@ -248,7 +248,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
           />
         </div>
 
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setColorFilter('all')}
@@ -279,8 +279,15 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center text-sm text-fg-muted">
-          Brak notatek spełniających filtr
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center">
+          <p className="text-sm text-fg-secondary">Brak notatek spełniających filtr</p>
+          <button
+            type="button"
+            onClick={openNew}
+            className="mt-4 min-h-11 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary active:scale-[0.98] md:min-h-9"
+          >
+            Nowa notatka
+          </button>
         </div>
       ) : (
         <div className="space-y-8">
@@ -325,7 +332,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="Kod do bramki"
-              className="h-9 w-full rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+              className="min-h-11 w-full rounded-lg border border-line bg-surface-page px-3 text-base text-fg-primary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:min-h-9 md:text-sm"
             />
           </div>
 
@@ -342,7 +349,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
 
           <div>
             <label className="mb-1.5 block text-xs text-fg-secondary">Kolor paska</label>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2 sm:gap-1.5">
               {COLOR_KEYS.map((key) => (
                 <button
                   key={key}
@@ -354,8 +361,8 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
                       : 'border-line bg-surface-page text-fg-muted hover:text-fg-primary'
                   }`}
                 >
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: NOTE_COLORS[key].dot }} />
-                  {NOTE_COLORS[key].label}
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full md:h-2 md:w-2" style={{ backgroundColor: NOTE_COLORS[key].dot }} />
+                  <span className="whitespace-nowrap">{NOTE_COLORS[key].label}</span>
                 </button>
               ))}
             </div>

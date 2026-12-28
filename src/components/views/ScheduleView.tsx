@@ -140,7 +140,7 @@ export function ScheduleView({ items, defaultDate, onRefresh, onToast }: Schedul
       </header>
 
       {days.length > 0 && (
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSelectedDay('all')}
@@ -170,8 +170,15 @@ export function ScheduleView({ items, defaultDate, onRefresh, onToast }: Schedul
       )}
 
       {grouped.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center text-sm text-fg-muted">
-          Plan wyjazdu jest pusty
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center">
+          <p className="text-sm text-fg-secondary">Plan wyjazdu jest pusty</p>
+          <button
+            type="button"
+            onClick={openNew}
+            className="mt-4 min-h-11 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary active:scale-[0.98] md:min-h-9"
+          >
+            Dodaj punkt
+          </button>
         </div>
       ) : (
         <div className="space-y-8">

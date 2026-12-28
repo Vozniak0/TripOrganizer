@@ -19,6 +19,8 @@ export function ToastContainer({
       {toasts.map((t) => (
         <div
           key={t.id}
+          role={t.kind === 'error' ? 'alert' : 'status'}
+          aria-live={t.kind === 'error' ? 'assertive' : 'polite'}
           className="view-enter flex items-center gap-3 rounded-lg border border-line-strong bg-surface-raised px-3.5 py-2.5 text-[13px] text-fg-primary"
         >
           <span

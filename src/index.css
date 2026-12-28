@@ -147,3 +147,26 @@
     background-color: #0b0d0e !important;
   }
 }
+
+@media (prefers-contrast: more) {
+  .border-line {
+    border-color: #5b656b !important;
+  }
+  .border-line-strong {
+    border-color: #828e94 !important;
+  }
+  .text-fg-muted {
+    color: #c2c9c6 !important;
+  }
+  .text-fg-secondary {
+    color: #e8ecea !important;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #c6f432;
+    outline-offset: 2px;
+  }
+}

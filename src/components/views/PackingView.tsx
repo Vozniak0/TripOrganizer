@@ -150,7 +150,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
             )}
           </div>
         </div>
-        <LedBar pct={pct} segments={12} className="mt-3" />
+        <LedBar pct={pct} segments={12} className="mt-3" label="Postęp pakowania" />
       </div>
 
       {/* Add row — 1 column on phones (<768px) */}
@@ -205,7 +205,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
       </form>
 
       {/* Category filter */}
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-1.5">
         {['Wszystkie', ...PACKING_CATEGORIES].map((cat) => (
           <button
             key={cat}

@@ -275,7 +275,7 @@ export function DashboardView({
                           </span>
                           <span className="shrink-0 font-mono text-fg-muted tabular">{pct}%</span>
                         </div>
-                        <LedBar pct={pct} active={isLead} />
+                        <LedBar pct={pct} active={isLead} label={`Wynik opcji ${opt.label}`} />
                       </div>
                     );
                   })}

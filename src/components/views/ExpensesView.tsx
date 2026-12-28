@@ -452,7 +452,7 @@ export function ExpensesView({
                           {formatPlnFromGrosz(c.amountGrosz)}
                         </span>
                       </div>
-                      <LedBar pct={pct} active={idx === 0} />
+                      <LedBar pct={pct} active={idx === 0} label={`Udział kategorii ${c.category}`} />
                     </div>
                   );
                 })}
@@ -493,8 +493,15 @@ export function ExpensesView({
         </div>
 
         {filteredExpenses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center text-sm text-fg-muted">
-            Brak wydatków spełniających filtr
+          <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center">
+            <p className="text-sm text-fg-secondary">Brak wydatków spełniających filtr</p>
+            <button
+              type="button"
+              onClick={openNew}
+              className="mt-4 min-h-11 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary active:scale-[0.98] md:min-h-9"
+            >
+              Dodaj wydatek
+            </button>
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-line bg-surface-card divide-y divide-line">
@@ -723,27 +730,20 @@ export function ExpensesView({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            {filteredExpenses.length === 0 && (search || categoryFilter !== 'Wszystkie') ? (
-              <span />
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="min-h-11 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9"
-              >
-                Anuluj
-              </button>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white md:min-h-9"
-              >
-                {editing ? 'Zapisz' : 'Dodaj'}
-              </button>
-            </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
+            >
+              Anuluj
+            </button>
+            <button
+              type="submit"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white active:scale-[0.98] md:min-h-9 md:flex-none"
+            >
+              {editing ? 'Zapisz' : 'Dodaj'}
+            </button>
           </div>
         </form>
       </Modal>

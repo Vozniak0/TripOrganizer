@@ -74,9 +74,11 @@ export default function App() {
   const pushToast = useCallback((message: string, kind: 'success' | 'error' | 'info' = 'info') => {
     const id = toastIdRef.current++;
     setToasts((prev) => [...prev.slice(-3), { id, message, kind }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+    if (kind !== 'error') {
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4500);
+    }
   }, []);
 
   const fetchState = useCallback(async () => {
@@ -223,7 +225,7 @@ export default function App() {
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak połączenia SSE'}
+            title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak synchronizacji na żywo'}
             className="inline-flex items-center gap-1.5 text-xs text-fg-muted"
           >
             <span
@@ -379,7 +381,7 @@ export default function App() {
               className={`inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface-card px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 liveConnected ? 'text-fg-secondary' : 'text-fg-muted'
               }`}
-              title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak połączenia SSE'}
+              title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak synchronizacji na żywo'}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${liveConnected ? 'bg-accent' : 'bg-fg-muted'}`}
@@ -480,7 +482,9 @@ export default function App() {
             onClick={() => setMoreDrawerOpen(false)}
           >
             <nav
-              aria-label="Menu główne"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu nawigacji"
               className="safe-pb flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain touch-auto border-r border-line-strong bg-surface-deep p-4"
               onClick={(e) => e.stopPropagation()}
             >

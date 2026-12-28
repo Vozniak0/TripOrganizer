@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
-import { openDatabase, getSnapshot, logActivity, logExpenseAudit, seedDatabase, clearAllData } from './db.mjs';
+import { openDatabase, getSnapshot, logActivity, logExpenseAudit, seedDatabase, clearAllData, importDatabase } from './db.mjs';
 import { plnToGrosz, normalizeName } from './settlement.mjs';
 import { createAuthManager } from './auth.mjs';
 
@@ -305,6 +305,16 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
         clearAllData(db, false);
         broadcast('all');
         return sendJson(res, 200, getSnapshot(db, clientId));
+      }
+
+      if (pathname === '/api/admin/import' && method === 'POST') {
+        if (!auth.isAdmin(req)) {
+          return sendJson(res, 403, { error: 'Ta akcja wymaga uprawnień organizatora.' });
+        }
+        const body = await readJsonBody(req, 5 * 1024 * 1024);
+        const counts = importDatabase(db, body);
+        broadcast('all');
+        return sendJson(res, 200, { ok: true, counts, state: getSnapshot(db, clientId) });
       }
 
       if (pathname === '/api/admin/rotate-invite' && method === 'POST') {

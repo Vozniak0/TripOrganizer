@@ -2,10 +2,11 @@ interface LedBarProps {
   pct: number;
   segments?: number;
   active?: boolean;
+  label?: string;
   className?: string;
 }
 
-export function LedBar({ pct, segments = 10, active = true, className = '' }: LedBarProps) {
+export function LedBar({ pct, segments = 10, active = true, label, className = '' }: LedBarProps) {
   const clamped = Math.max(0, Math.min(100, pct));
   const litCount = Math.round((clamped / 100) * segments);
 
@@ -13,6 +14,7 @@ export function LedBar({ pct, segments = 10, active = true, className = '' }: Le
     <div
       className={`flex gap-1 ${className}`}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
       aria-valuemax={100}

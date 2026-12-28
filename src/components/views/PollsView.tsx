@@ -104,8 +104,15 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
       </header>
 
       {polls.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center text-sm text-fg-muted">
-          Brak ankiet
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-10 text-center">
+          <p className="text-sm text-fg-secondary">Brak ankiet</p>
+          <button
+            type="button"
+            onClick={openNew}
+            className="mt-4 min-h-11 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary active:scale-[0.98] md:min-h-9"
+          >
+            Nowa ankieta
+          </button>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -200,7 +207,7 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
                               <span className="ml-1.5">({count})</span>
                             </div>
                           </div>
-                          <LedBar pct={pct} active={isLeader} />
+                          <LedBar pct={pct} active={isLeader} label={`Wynik opcji ${opt.label}`} />
                         </button>
                       );
                     })}

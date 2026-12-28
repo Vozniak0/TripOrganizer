@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Copy, Check, Download, RotateCcw, Trash2, LogOut, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Copy, Check, Download, Upload, RotateCcw, Trash2, LogOut, RefreshCw } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { apiRequest } from '../lib/client';
 import type { NetworkInfo, TripMeta } from '../types';
@@ -40,9 +40,19 @@ export function SettingsShareModal({
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
   const [rotating, setRotating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    data: Record<string, unknown>;
+    summary: string;
+  } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
       setTab(!isAdmin ? 'share' : initialTab);
       setForm({
         title: tripMeta.title,
@@ -54,11 +64,15 @@ export function SettingsShareModal({
       });
       setConfirmClear(false);
       setConfirmReset(false);
+      setConfirmRotate(false);
+      setPendingImport(null);
+      setImportError(null);
       apiRequest<NetworkInfo>('/api/network')
         .then(setNetwork)
         .catch(() => setNetwork(null));
     }
-  }, [open, initialTab, tripMeta]);
+    wasOpenRef.current = open;
+  }, [open, isAdmin, initialTab, tripMeta]);
 
   async function saveTrip(e: React.FormEvent) {
     e.preventDefault();
@@ -135,6 +149,91 @@ export function SettingsShareModal({
       window.location.href = '/';
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Błąd wylogowania', 'error');
+    }
+  }
+
+  function summarizeImportPayload(data: Record<string, unknown>): string {
+    const countArr = (val: unknown) => (Array.isArray(val) ? val.length : 0);
+    const parts: string[] = [];
+    const ppl = countArr(data.participants);
+    const exp = countArr(data.expenses);
+    const notes = countArr(data.notes);
+    const tables = countArr(data.tables) || countArr(data.customTables);
+    const sched = countArr(data.scheduleItems);
+    const polls = countArr(data.polls);
+    const pack = countArr(data.packingItems);
+    if (ppl > 0) parts.push(`${ppl} os.`);
+    if (exp > 0) parts.push(`${exp} wydatków`);
+    if (notes > 0) parts.push(`${notes} notatek`);
+    if (tables > 0) parts.push(`${tables} tabel`);
+    if (sched > 0) parts.push(`${sched} pkt planu`);
+    if (polls > 0) parts.push(`${polls} ankiet`);
+    if (pack > 0) parts.push(`${pack} rzeczy`);
+    return parts.length > 0 ? parts.join(', ') : 'same ustawienia wyjazdu';
+  }
+
+  async function handleImportFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportError(null);
+    setPendingImport(null);
+    if (file.size > 5 * 1024 * 1024) {
+      setImportError('Plik jest za duży (maks. 5 MB).');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        setImportError('Plik JSON musi zawierać obiekt kopii zapasowej.');
+        return;
+      }
+      const recognized = [
+        'tripMeta',
+        'participants',
+        'expenses',
+        'settlementMarks',
+        'notes',
+        'tables',
+        'customTables',
+        'scheduleItems',
+        'polls',
+        'packingItems',
+        'activity',
+        'expenseAudit',
+      ];
+      if (!recognized.some((k) => k in parsed)) {
+        setImportError('Nie rozpoznano struktury kopii zapasowej Wypad.');
+        return;
+      }
+      setPendingImport({
+        fileName: file.name,
+        data: parsed as Record<string, unknown>,
+        summary: summarizeImportPayload(parsed as Record<string, unknown>),
+      });
+    } catch {
+      setImportError('Nie udało się odczytać pliku JSON. Sprawdź poprawność składni.');
+    }
+  }
+
+  async function handleConfirmImport() {
+    if (!pendingImport) return;
+    setImporting(true);
+    setImportError(null);
+    try {
+      await apiRequest('/api/admin/import', {
+        method: 'POST',
+        body: JSON.stringify(pendingImport.data),
+      });
+      onToast(`Zaimportowano dane: ${pendingImport.fileName}`, 'success');
+      setPendingImport(null);
+      onUpdated();
+      onClose();
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : 'Nie udało się zaimportować pliku.');
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -391,18 +490,81 @@ export function SettingsShareModal({
             <a
               href="/api/export"
               download="wypad-backup.json"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover md:min-h-9"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98] md:min-h-9"
             >
-              <Download className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} />
+              <Download className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} aria-hidden="true" />
               Pobierz JSON
             </a>
           </div>
 
+          <div className="space-y-3 rounded-xl border border-line bg-surface-page p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-sm font-medium text-fg-primary">Import danych z JSON</div>
+                <p className="mt-0.5 text-xs text-fg-muted">
+                  Zastępuje obecne wpisy danymi z pliku kopii zapasowej (maks. 5 MB)
+                </p>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                onChange={handleImportFileChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98] md:min-h-9"
+              >
+                <Upload className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} aria-hidden="true" />
+                Wybierz plik JSON
+              </button>
+            </div>
+
+            {importError && (
+              <p role="alert" className="rounded-lg border border-negative/30 bg-negative-soft px-3 py-2 text-xs text-negative">
+                {importError}
+              </p>
+            )}
+
+            {pendingImport && (
+              <div className="flex flex-col gap-3 rounded-lg border border-negative/30 bg-negative-soft p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-medium text-fg-primary">
+                    {pendingImport.fileName}
+                  </div>
+                  <p className="mt-0.5 text-xs text-fg-secondary">
+                    Zawartość: {pendingImport.summary}. Import nadpisze obecne dane.
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    disabled={importing}
+                    onClick={() => setPendingImport(null)}
+                    className="min-h-11 flex-1 rounded-lg border border-line bg-surface-card px-3 text-xs text-fg-secondary hover:text-fg-primary disabled:opacity-60 md:min-h-9 md:flex-none"
+                  >
+                    Anuluj
+                  </button>
+                  <button
+                    type="button"
+                    disabled={importing}
+                    onClick={handleConfirmImport}
+                    className="min-h-11 flex-1 rounded-lg bg-negative px-3 text-xs font-semibold text-surface-deep active:scale-[0.98] disabled:opacity-60 md:min-h-9 md:flex-none"
+                  >
+                    {importing ? 'Importowanie...' : 'Importuj i zastąp'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface-page p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-sm font-medium text-fg-primary">Dane przykładowe</div>
+              <div className="text-sm font-medium text-fg-primary">Reset do pustego szablonu</div>
               <p className="mt-0.5 text-xs text-fg-muted">
-                Przywraca wyjazd Mazury Weekend — Giżycko
+                Zastępuje obecne wpisy czystym wyjazdem startowym
               </p>
             </div>
             {confirmReset ? (
@@ -453,7 +615,7 @@ export function SettingsShareModal({
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="min-h-11 flex-1 rounded-lg bg-negative px-3 text-xs font-medium text-white md:min-h-9 md:flex-none"
+                  className="min-h-11 flex-1 rounded-lg bg-negative px-3 text-xs font-semibold text-surface-deep active:scale-[0.98] md:min-h-9 md:flex-none"
                 >
                   Usuń wszystko
                 </button>
@@ -462,7 +624,7 @@ export function SettingsShareModal({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-negative/30 bg-surface-card px-3.5 text-xs font-medium text-negative transition-colors duration-150 hover:bg-negative hover:text-white md:min-h-9"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-negative/40 bg-surface-card px-3.5 text-xs font-medium text-negative transition-colors duration-150 hover:bg-negative hover:text-surface-deep active:scale-[0.98] md:min-h-9"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 Wyczyść
