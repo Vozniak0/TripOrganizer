@@ -570,9 +570,9 @@ export function ExpensesView({
         title={editing ? 'Edytuj wydatek' : 'Nowy wydatek'}
         subtitle="Kwota w PLN zostanie równo podzielona na wybrane osoby"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-2">
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+            <div className="min-w-0 sm:col-span-2">
               <label className="mb-1.5 block text-xs text-fg-secondary">Nazwa</label>
               <input
                 type="text"
@@ -613,13 +613,13 @@ export function ExpensesView({
                 ))}
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1.5 block text-xs text-fg-secondary">Data</label>
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="h-9 w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+                className="h-9 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
               />
             </div>
           </div>
@@ -674,7 +674,7 @@ export function ExpensesView({
               })}
             </div>
 
-            <div className="flex gap-2 pt-1">
+            <div className="flex min-w-0 gap-2 pt-1">
               <input
                 type="text"
                 value={customPerson}
@@ -686,12 +686,12 @@ export function ExpensesView({
                   }
                 }}
                 placeholder="Dodaj osobę spoza listy"
-                className="h-8 flex-1 rounded-lg border border-line bg-surface-page px-3 text-xs text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong"
+                className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface-page px-3 text-xs text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong"
               />
               <button
                 type="button"
                 onClick={addCustomSplitPerson}
-                className="h-8 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs text-fg-primary hover:bg-surface-hover"
+                className="h-9 shrink-0 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs text-fg-primary hover:bg-surface-hover"
               >
                 Dodaj
               </button>

@@ -36,13 +36,13 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/75 p-3 pt-6 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-black/75 p-3 backdrop-blur-[2px] sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`relative my-auto w-full ${maxWidthClass} safe-pb max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line-strong bg-surface-card p-5 pt-4 sm:p-6`}
+        className={`relative w-full ${maxWidthClass} safe-pb max-h-[calc(100dvh-1.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl border border-line-strong bg-surface-card p-4 pt-3 sm:p-6`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />

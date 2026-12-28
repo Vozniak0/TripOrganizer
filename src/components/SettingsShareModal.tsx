@@ -142,8 +142,12 @@ export function SettingsShareModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Ustawienia wyjazdu"
-      subtitle="Dane wyjazdu, dostęp w lokalnej sieci Wi-Fi oraz kopia zapasowa"
+      title={isAdmin ? 'Udostępnij i ustawienia' : 'Udostępnij'}
+      subtitle={
+        isAdmin
+          ? 'Link zaproszenia, kod QR, szczegóły wyjazdu oraz kopia zapasowa'
+          : 'Link zaproszenia i kod QR do udostępnienia znajomym'
+      }
       maxWidthClass="max-w-2xl"
     >
       {isAdmin && (

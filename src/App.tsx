@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   LayoutDashboard,
   Wallet,
@@ -8,8 +9,7 @@ import {
   BarChart3,
   CheckSquare,
   Users,
-  Settings,
-  Wifi,
+  Share2,
   MoreHorizontal,
   X,
   RefreshCw,
@@ -113,6 +113,15 @@ export default function App() {
     es.onopen = () => setLiveConnected(true);
     return () => es.close();
   }, [fetchState]);
+
+  useEffect(() => {
+    if (!moreDrawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [moreDrawerOpen]);
 
   function openSettings(tab: 'trip' | 'share' | 'data' = 'trip') {
     setSettingsTab(tab);
@@ -293,25 +302,15 @@ export default function App() {
           </div>
         </nav>
 
-        <div className="border-t border-line p-3 space-y-2">
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={() => openSettings('share')}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-card text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary"
-            >
-              <Wifi className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Link
-            </button>
-            <button
-              type="button"
-              onClick={() => openSettings('trip')}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-card text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary"
-            >
-              <Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Opcje
-            </button>
-          </div>
+        <div className="border-t border-line p-3">
+          <button
+            type="button"
+            onClick={() => openSettings('share')}
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface-card text-xs font-medium text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary"
+          >
+            <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+            Udostępnij
+          </button>
         </div>
       </aside>
 
@@ -343,17 +342,10 @@ export default function App() {
               type="button"
               onClick={() => openSettings('share')}
               className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-secondary active:scale-[0.97]"
-              aria-label="Udostępnij w Wi-Fi"
+              aria-label="Udostępnij"
+              title={role === 'admin' ? 'Udostępnij i ustawienia' : 'Udostępnij'}
             >
-              <Wifi className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              onClick={() => openSettings('trip')}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-secondary active:scale-[0.97]"
-              aria-label="Ustawienia"
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.5} />
+              <Share2 className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -476,54 +468,56 @@ export default function App() {
       </main>
 
       {/* Mobile more drawer */}
-      {moreDrawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end bg-black/70 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setMoreDrawerOpen(false)}
-        >
+      {moreDrawerOpen &&
+        createPortal(
           <div
-            className="safe-pb w-full rounded-t-2xl border-t border-line-strong bg-surface-card p-5 pt-3"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[70] flex items-end overflow-hidden bg-black/75 backdrop-blur-[2px] touch-none lg:hidden"
+            onClick={() => setMoreDrawerOpen(false)}
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-base font-medium text-fg-primary">Moduły</span>
-              <button
-                type="button"
-                onClick={() => setMoreDrawerOpen(false)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-raised text-fg-muted"
-                aria-label="Zamknij"
-              >
-                <X className="h-4 w-4" strokeWidth={1.5} />
-              </button>
+            <div
+              className="safe-pb max-h-[85dvh] w-full overflow-y-auto overscroll-contain touch-auto rounded-t-2xl border-t border-line-strong bg-surface-card p-5 pt-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
+              <div className="mb-4 flex items-center justify-between">
+                <span className="font-display text-base font-medium text-fg-primary">Moduły</span>
+                <button
+                  type="button"
+                  onClick={() => setMoreDrawerOpen(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-raised text-fg-muted"
+                  aria-label="Zamknij"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {NAV_ITEMS.filter((n) => !mobilePrimaryNav.includes(n.id)).map((item) => {
+                  const Icon = item.icon;
+                  const active = activeView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigate(item.id)}
+                      className={`flex h-12 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors duration-150 active:scale-[0.98] ${
+                        active
+                          ? 'border-line-strong bg-surface-raised font-medium text-fg-primary'
+                          : 'border-line bg-surface-page text-fg-secondary'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${active ? 'text-accent' : 'text-fg-muted'}`}
+                        strokeWidth={1.5}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {NAV_ITEMS.filter((n) => !mobilePrimaryNav.includes(n.id)).map((item) => {
-                const Icon = item.icon;
-                const active = activeView === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigate(item.id)}
-                    className={`flex h-12 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors duration-150 active:scale-[0.98] ${
-                      active
-                        ? 'border-line-strong bg-surface-raised font-medium text-fg-primary'
-                        : 'border-line bg-surface-page text-fg-secondary'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${active ? 'text-accent' : 'text-fg-muted'}`}
-                      strokeWidth={1.5}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       <SettingsShareModal
         open={settingsOpen}
