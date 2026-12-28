@@ -3,6 +3,7 @@ import { Trash2, Lock, Unlock, Check, X } from 'lucide-react';
 import type { Participant, Poll } from '../../types';
 import { apiRequest } from '../../lib/client';
 import { Modal } from '../ui/Modal';
+import { LedBar } from '../ui/LedBar';
 import { PersonPicker } from '../ui/PersonPicker';
 
 interface PollsViewProps {
@@ -96,7 +97,7 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
         <button
           type="button"
           onClick={openNew}
-          className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+          className="min-h-11 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-9 md:w-auto"
         >
           Nowa ankieta
         </button>
@@ -134,22 +135,24 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
                       <button
                         type="button"
                         onClick={() => toggleClosed(poll)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary"
+                        className="flex h-11 w-11 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary md:h-7 md:w-7"
                         title={poll.closed ? 'Otwórz' : 'Zamknij'}
+                        aria-label={poll.closed ? 'Otwórz ankietę' : 'Zamknij ankietę'}
                       >
                         {poll.closed ? (
-                          <Unlock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Unlock className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                         ) : (
-                          <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Lock className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(poll.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative"
+                        className="flex h-11 w-11 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative md:h-7 md:w-7"
                         title="Usuń"
+                        aria-label="Usuń ankietę"
                       >
-                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
@@ -167,19 +170,13 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
                           type="button"
                           disabled={poll.closed}
                           onClick={() => handleVote(poll.id, opt.id)}
-                          className={`relative w-full overflow-hidden rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 ${
+                          className={`relative min-h-11 w-full space-y-2 rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 ${
                             voted
                               ? 'border-accent-line bg-surface-page'
                               : 'border-line bg-surface-page hover:border-line-strong'
                           } disabled:cursor-default`}
                         >
-                          <div
-                            className={`bar-fill absolute inset-y-0 left-0 w-full ${
-                              isLeader ? 'bg-accent/15' : 'bg-fg-primary/[0.04]'
-                            }`}
-                            style={{ transform: `scaleX(${pct / 100})` }}
-                          />
-                          <div className="relative flex items-center justify-between gap-3">
+                          <div className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 ${
@@ -203,6 +200,7 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
                               <span className="ml-1.5">({count})</span>
                             </div>
                           </div>
+                          <LedBar pct={pct} active={isLeader} />
                         </button>
                       );
                     })}
@@ -253,7 +251,7 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
                   <button
                     type="button"
                     onClick={() => setOptions((prev) => prev.filter((_, i) => i !== idx))}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted hover:bg-negative-soft hover:text-negative"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fg-muted hover:bg-negative-soft hover:text-negative md:h-9 md:w-9"
                     aria-label="Usuń opcję"
                   >
                     <X className="h-4 w-4" strokeWidth={1.5} />
@@ -264,18 +262,18 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
             <button
               type="button"
               onClick={() => setOptions((prev) => [...prev, ''])}
-              className="text-xs text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+              className="inline-flex min-h-11 items-center text-sm text-fg-secondary transition-colors duration-150 hover:text-fg-primary md:min-h-0 md:text-xs"
             >
               Dodaj kolejną opcję
             </button>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-fg-secondary">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-fg-secondary md:min-h-0 md:gap-2 md:text-xs">
             <input
               type="checkbox"
               checked={multiple}
               onChange={(e) => setMultiple(e.target.checked)}
-              className="h-4 w-4 rounded border-line bg-surface-page accent-[#b2e62e]"
+              className="h-4 w-4 rounded border-line bg-surface-page accent-[#c6f432]"
             />
             Wielokrotny wybór
           </label>
@@ -291,13 +289,13 @@ export function PollsView({ polls, participants, onRefresh, onToast }: PollsView
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary"
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
             >
               Anuluj
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white md:min-h-9 md:flex-none"
             >
               Opublikuj
             </button>

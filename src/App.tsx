@@ -10,7 +10,7 @@ import {
   CheckSquare,
   Users,
   Share2,
-  MoreHorizontal,
+  Menu,
   X,
   RefreshCw,
 } from 'lucide-react';
@@ -50,9 +50,9 @@ const NAV_ITEMS: NavItem[] = [
 function BrandMark() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect x="2" y="10" width="3" height="7" rx="1" fill="#ededed" />
-      <rect x="8.5" y="4" width="3" height="13" rx="1" fill="#b2e62e" />
-      <rect x="15" y="7" width="3" height="10" rx="1" fill="#ededed" />
+      <rect x="2" y="10" width="3" height="7" rx="1" fill="#e8ecea" />
+      <rect x="8.5" y="4" width="3" height="13" rx="1" fill="#c6f432" />
+      <rect x="15" y="7" width="3" height="10" rx="1" fill="#e8ecea" />
     </svg>
   );
 }
@@ -118,8 +118,13 @@ export default function App() {
     if (!moreDrawerOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
     };
   }, [moreDrawerOpen]);
 
@@ -137,11 +142,11 @@ export default function App() {
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface-page text-fg-secondary">
-        <div className="flex h-5 items-end gap-1">
-          <span className="meter-bar meter-1 h-5 w-1 rounded-sm bg-fg-muted" />
-          <span className="meter-bar meter-2 h-5 w-1 rounded-sm bg-accent" />
-          <span className="meter-bar meter-3 h-5 w-1 rounded-sm bg-fg-muted" />
-        </div>
+        <div
+          className="h-6 w-6 animate-spin rounded-full border-2 border-line-strong border-t-accent"
+          role="status"
+          aria-label="Ładowanie"
+        />
         <span className="text-xs text-fg-muted">Ładowanie wyjazdu</span>
       </div>
     );
@@ -165,7 +170,7 @@ export default function App() {
               setLoading(true);
               fetchState();
             }}
-            className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white md:min-h-9"
           >
             <RefreshCw className="h-4 w-4" strokeWidth={1.5} />
             Spróbuj ponownie
@@ -177,18 +182,29 @@ export default function App() {
 
   const openPollsCount = state.polls.filter((p) => !p.closed).length;
 
-  function getCount(id: ViewId): number | null {
+  function getCountMeta(id: ViewId): { count: number; label: string } | null {
     if (id === 'expenses' && state && state.settlementSummary.transfers.length > 0) {
-      return state.settlementSummary.transfers.length;
+      const c = state.settlementSummary.transfers.length;
+      return { count: c, label: `${c} otwarte przelewy` };
     }
-    if (id === 'polls' && openPollsCount > 0) return openPollsCount;
+    if (id === 'polls' && openPollsCount > 0) {
+      return { count: openPollsCount, label: `${openPollsCount} aktywne ankiety` };
+    }
     return null;
   }
 
-  const mobilePrimaryNav: ViewId[] = ['dashboard', 'expenses', 'notes', 'tables'];
+  const activeNavItem = NAV_ITEMS.find((n) => n.id === activeView) || NAV_ITEMS[0];
 
   return (
     <div className="min-h-screen bg-surface-page text-fg-primary">
+      {/* Skip link for keyboard navigation */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface-deep"
+      >
+        Przejdź do treści
+      </a>
+
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface-deep lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-line px-4">
@@ -204,6 +220,9 @@ export default function App() {
           </button>
 
           <span
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
             title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak połączenia SSE'}
             className="inline-flex items-center gap-1.5 text-xs text-fg-muted"
           >
@@ -211,6 +230,7 @@ export default function App() {
               className={`h-1.5 w-1.5 rounded-full ${
                 liveConnected ? 'bg-accent' : 'bg-fg-muted'
               }`}
+              aria-hidden="true"
             />
             {liveConnected ? 'Live' : 'Offline'}
           </span>
@@ -223,34 +243,37 @@ export default function App() {
               {NAV_ITEMS.filter((n) => n.group === 'main').map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
-                const count = getCount(item.id);
+                const meta = getCountMeta(item.id);
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => navigate(item.id)}
-                    className={`relative flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                    className={`relative flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-sm transition-colors duration-150 ${
                       active
                         ? 'bg-surface-raised font-medium text-fg-primary shadow-inset-top'
                         : 'text-fg-secondary hover:bg-surface-card hover:text-fg-primary'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                         <Icon
                           className={`h-4 w-4 ${active ? 'text-fg-primary' : 'text-fg-muted'}`}
                           strokeWidth={1.5}
+                          aria-hidden="true"
                         />
                       </span>
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate whitespace-nowrap">{item.label}</span>
                     </span>
-                    {count !== null && (
+                    {meta !== null && (
                       <span
-                        className={`font-mono text-xs tabular ${
+                        className={`shrink-0 font-mono text-xs tabular ${
                           active ? 'text-accent' : 'text-fg-muted'
                         }`}
                       >
-                        {count}
+                        {meta.count}
+                        <span className="sr-only"> ({meta.label})</span>
                       </span>
                     )}
                   </button>
@@ -265,34 +288,37 @@ export default function App() {
               {NAV_ITEMS.filter((n) => n.group === 'extra').map((item) => {
                 const Icon = item.icon;
                 const active = activeView === item.id;
-                const count = getCount(item.id);
+                const meta = getCountMeta(item.id);
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => navigate(item.id)}
-                    className={`relative flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                    className={`relative flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-sm transition-colors duration-150 ${
                       active
                         ? 'bg-surface-raised font-medium text-fg-primary shadow-inset-top'
                         : 'text-fg-secondary hover:bg-surface-card hover:text-fg-primary'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                         <Icon
                           className={`h-4 w-4 ${active ? 'text-fg-primary' : 'text-fg-muted'}`}
                           strokeWidth={1.5}
+                          aria-hidden="true"
                         />
                       </span>
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate whitespace-nowrap">{item.label}</span>
                     </span>
-                    {count !== null && (
+                    {meta !== null && (
                       <span
-                        className={`font-mono text-xs tabular ${
+                        className={`shrink-0 font-mono text-xs tabular ${
                           active ? 'text-accent' : 'text-fg-muted'
                         }`}
                       >
-                        {count}
+                        {meta.count}
+                        <span className="sr-only"> ({meta.label})</span>
                       </span>
                     )}
                   </button>
@@ -314,89 +340,68 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Mobile header + top navigation */}
+      {/* Mobile header with hamburger menu */}
       <header className="sticky top-0 z-20 border-b border-line bg-surface-deep/95 backdrop-blur-sm lg:hidden">
-        <div className="flex h-14 items-center justify-between px-4">
-          <button
-            type="button"
-            onClick={() => navigate('dashboard')}
-            className="flex min-w-0 items-center gap-2.5"
-          >
-            <BrandMark />
-            <div className="min-w-0 text-left">
-              <div className="font-display text-sm font-medium leading-none text-fg-primary">
-                Wypad
-              </div>
-              <div className="mt-1 truncate text-xs leading-none text-fg-muted">
-                {state.tripMeta.title}
-              </div>
-            </div>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${liveConnected ? 'bg-accent' : 'bg-fg-muted'}`}
-              title={liveConnected ? 'Live' : 'Offline'}
-            />
-            <button
-              type="button"
-              onClick={() => openSettings('share')}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-secondary active:scale-[0.97]"
-              aria-label="Udostępnij"
-              title={role === 'admin' ? 'Udostępnij i ustawienia' : 'Udostępnij'}
-            >
-              <Share2 className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <nav className="border-t border-line px-2 py-1.5">
-          <div className="grid grid-cols-5 gap-1">
-            {mobilePrimaryNav.map((id) => {
-              const item = NAV_ITEMS.find((n) => n.id === id)!;
-              const Icon = item.icon;
-              const active = activeView === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => navigate(id)}
-                  className={`relative flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
-                    active ? 'font-medium text-fg-primary' : 'text-fg-muted'
-                  }`}
-                >
-                  <Icon
-                    className={`h-[18px] w-[18px] ${active ? 'text-accent' : 'text-fg-muted'}`}
-                    strokeWidth={1.5}
-                  />
-                  <span>{item.shortLabel}</span>
-                  {active && (
-                    <span className="absolute inset-x-3 -bottom-1.5 h-0.5 rounded-full bg-accent" aria-hidden="true" />
-                  )}
-                </button>
-              );
-            })}
+        <div className="flex h-16 items-center justify-between gap-2 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMoreDrawerOpen(true)}
-              className={`relative flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors duration-150 ${
-                !mobilePrimaryNav.includes(activeView)
-                  ? 'font-medium text-fg-primary'
-                  : 'text-fg-muted'
-              }`}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-primary transition-colors duration-150 active:scale-[0.97]"
+              aria-label="Otwórz menu nawigacji"
+              aria-expanded={moreDrawerOpen}
             >
-              <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={1.5} />
-              <span>Więcej</span>
-              {!mobilePrimaryNav.includes(activeView) && (
-                <span className="absolute inset-x-3 -bottom-1.5 h-0.5 rounded-full bg-accent" aria-hidden="true" />
-              )}
+              <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('dashboard')}
+              className="flex min-w-0 items-center gap-2.5 text-left"
+            >
+              <BrandMark />
+              <div className="min-w-0">
+                <div className="font-display text-base font-medium leading-none text-fg-primary">
+                  Wypad
+                </div>
+                <div className="mt-1 truncate text-xs leading-none text-fg-muted">
+                  {activeNavItem.label}
+                </div>
+              </div>
             </button>
           </div>
-        </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className={`inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface-card px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+                liveConnected ? 'text-fg-secondary' : 'text-fg-muted'
+              }`}
+              title={liveConnected ? 'Synchronizacja na żywo aktywna' : 'Brak połączenia SSE'}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${liveConnected ? 'bg-accent' : 'bg-fg-muted'}`}
+                aria-hidden="true"
+              />
+              {liveConnected ? 'Live' : 'Offline'}
+            </span>
+            <button
+              type="button"
+              onClick={() => openSettings('share')}
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-secondary active:scale-[0.97]"
+              aria-label="Udostępnij"
+              title={role === 'admin' ? 'Udostępnij i ustawienia' : 'Udostępnij'}
+            >
+              <Share2 className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </header>
 
       {/* Main content */}
-      <main className="min-h-screen pb-12 lg:ml-60">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pb-12 outline-none lg:ml-60">
         <div key={activeView} className="view-enter mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {activeView === 'dashboard' && (
             <DashboardView
@@ -467,54 +472,134 @@ export default function App() {
         </div>
       </main>
 
-      {/* Mobile more drawer */}
+      {/* Mobile navigation drawer */}
       {moreDrawerOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[70] flex items-end overflow-hidden bg-black/75 backdrop-blur-[2px] touch-none lg:hidden"
+            className="fixed inset-0 z-[70] flex justify-start overflow-hidden bg-black/75 backdrop-blur-[2px] touch-none lg:hidden"
             onClick={() => setMoreDrawerOpen(false)}
           >
-            <div
-              className="safe-pb max-h-[85dvh] w-full overflow-y-auto overscroll-contain touch-auto rounded-t-2xl border-t border-line-strong bg-surface-card p-5 pt-3"
+            <nav
+              aria-label="Menu główne"
+              className="safe-pb flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain touch-auto border-r border-line-strong bg-surface-deep p-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
-              <div className="mb-4 flex items-center justify-between">
-                <span className="font-display text-base font-medium text-fg-primary">Moduły</span>
+              <div className="mb-5 flex items-center justify-between border-b border-line pb-4">
+                <div className="flex items-center gap-2.5">
+                  <BrandMark />
+                  <div className="min-w-0">
+                    <div className="font-display text-base font-medium leading-none text-fg-primary">
+                      Wypad
+                    </div>
+                    <div className="mt-1 max-w-40 truncate text-xs text-fg-muted">
+                      {state.tripMeta.title}
+                    </div>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setMoreDrawerOpen(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-raised text-fg-muted"
-                  aria-label="Zamknij"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-card text-fg-muted"
+                  aria-label="Zamknij menu"
                 >
-                  <X className="h-4 w-4" strokeWidth={1.5} />
+                  <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {NAV_ITEMS.filter((n) => !mobilePrimaryNav.includes(n.id)).map((item) => {
-                  const Icon = item.icon;
-                  const active = activeView === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => navigate(item.id)}
-                      className={`flex h-12 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors duration-150 active:scale-[0.98] ${
-                        active
-                          ? 'border-line-strong bg-surface-raised font-medium text-fg-primary'
-                          : 'border-line bg-surface-page text-fg-secondary'
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${active ? 'text-accent' : 'text-fg-muted'}`}
-                        strokeWidth={1.5}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
+
+              <div className="flex-1 space-y-6">
+                <div>
+                  <div className="mb-2 px-3 text-xs text-fg-muted">Główne</div>
+                  <div className="flex flex-col gap-1.5">
+                    {NAV_ITEMS.filter((n) => n.group === 'main').map((item) => {
+                      const Icon = item.icon;
+                      const active = activeView === item.id;
+                      const meta = getCountMeta(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => navigate(item.id)}
+                          className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-base transition-colors duration-150 active:scale-[0.98] ${
+                            active
+                              ? 'bg-surface-raised font-medium text-fg-primary shadow-inset-top'
+                              : 'text-fg-secondary hover:bg-surface-card hover:text-fg-primary'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <Icon
+                              className={`h-5 w-5 shrink-0 ${active ? 'text-accent' : 'text-fg-muted'}`}
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {meta !== null && (
+                            <span className={`shrink-0 font-mono text-xs tabular ${active ? 'text-accent' : 'text-fg-muted'}`}>
+                              {meta.count}
+                              <span className="sr-only"> ({meta.label})</span>
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 px-3 text-xs text-fg-muted">Organizacja</div>
+                  <div className="flex flex-col gap-1.5">
+                    {NAV_ITEMS.filter((n) => n.group === 'extra').map((item) => {
+                      const Icon = item.icon;
+                      const active = activeView === item.id;
+                      const meta = getCountMeta(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => navigate(item.id)}
+                          className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-base transition-colors duration-150 active:scale-[0.98] ${
+                            active
+                              ? 'bg-surface-raised font-medium text-fg-primary shadow-inset-top'
+                              : 'text-fg-secondary hover:bg-surface-card hover:text-fg-primary'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <Icon
+                              className={`h-5 w-5 shrink-0 ${active ? 'text-accent' : 'text-fg-muted'}`}
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {meta !== null && (
+                            <span className={`shrink-0 font-mono text-xs tabular ${active ? 'text-accent' : 'text-fg-muted'}`}>
+                              {meta.count}
+                              <span className="sr-only"> ({meta.label})</span>
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-            </div>
+
+              <div className="mt-6 border-t border-line pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreDrawerOpen(false);
+                    openSettings('share');
+                  }}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface-card text-sm font-medium text-fg-primary"
+                >
+                  <Share2 className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} aria-hidden="true" />
+                  {role === 'admin' ? 'Udostępnij i ustawienia' : 'Udostępnij'}
+                </button>
+              </div>
+            </nav>
           </div>,
           document.body,
         )}

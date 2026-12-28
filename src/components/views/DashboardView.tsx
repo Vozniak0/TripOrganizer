@@ -1,4 +1,5 @@
 import type { AppState, ViewId } from '../../types';
+import { LedBar } from '../ui/LedBar';
 import {
   formatDatePl,
   formatPlnFromGrosz,
@@ -55,33 +56,33 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => onNavigate('expenses')}
-            className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+            className="min-h-11 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-9 md:w-auto"
           >
             Dodaj wydatek
           </button>
           <button
             type="button"
             onClick={() => onNavigate('notes')}
-            className="h-9 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary shadow-inset-top transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98]"
+            className="min-h-11 w-full rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary shadow-inset-top transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98] md:min-h-9 md:w-auto"
           >
             Notatki
           </button>
           <button
             type="button"
             onClick={() => onOpenSettings('share')}
-            className="h-9 rounded-lg px-3 text-sm text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+            className="min-h-11 w-full rounded-lg border border-line px-3 text-sm text-fg-secondary transition-colors duration-150 hover:text-fg-primary md:min-h-9 md:w-auto md:border-transparent"
           >
             Udostępnij
           </button>
         </div>
       </header>
 
-      {/* Compact stat row — numbers only, one height */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* Compact stat row — 1 column on phones (<768px) */}
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => onNavigate('schedule')}
@@ -155,12 +156,23 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('expenses')}
-                className="text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary md:min-h-0"
               >
                 Wszystkie wydatki
               </button>
             </div>
-            {settlementSummary.transfers.length > 0 ? (
+            {state.expenses.length === 0 ? (
+              <p className="text-sm text-fg-muted">
+                Brak wydatków.{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('expenses')}
+                  className="text-fg-primary underline underline-offset-4 hover:text-accent"
+                >
+                  Dodaj pierwszy
+                </button>
+              </p>
+            ) : settlementSummary.transfers.length > 0 ? (
               <div className="divide-y divide-line">
                 {settlementSummary.transfers.slice(0, 5).map((tr, i) => (
                   <div
@@ -190,18 +202,23 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('schedule')}
-                className="text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary md:min-h-0"
               >
                 Pełny harmonogram
               </button>
             </div>
             {nextEvents.length > 0 ? (
               <div className="divide-y divide-line">
-                {nextEvents.map((ev) => (
-                  <div key={ev.id} className="flex items-baseline gap-4 py-3 first:pt-0 last:pb-0">
-                    <div className="w-24 shrink-0 font-mono text-xs text-fg-muted tabular">
-                      <span className="text-fg-primary">{ev.time_start}</span>
-                      <span className="ml-2">{formatDatePl(ev.day_date)}</span>
+                {nextEvents.map((ev, idx) => (
+                  <div key={ev.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:gap-4">
+                    <div className="flex shrink-0 items-center justify-between font-mono text-xs text-fg-muted tabular sm:w-24 sm:justify-start">
+                      <span>
+                        <span className="text-fg-primary">{ev.time_start}</span>
+                        <span className="ml-2">{formatDatePl(ev.day_date)}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-fg-muted tabular sm:hidden">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-fg-primary">{ev.title}</div>
@@ -209,6 +226,9 @@ export function DashboardView({
                         <div className="mt-0.5 truncate text-xs text-fg-muted">{ev.location}</div>
                       )}
                     </div>
+                    <span className="hidden shrink-0 font-mono text-[11px] text-fg-muted tabular sm:inline">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -227,7 +247,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('polls')}
-                className="text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary md:min-h-0"
               >
                 Głosuj
               </button>
@@ -255,14 +275,7 @@ export function DashboardView({
                           </span>
                           <span className="shrink-0 font-mono text-fg-muted tabular">{pct}%</span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-sm bg-surface-raised">
-                          <div
-                            className={`bar-fill h-full w-full rounded-sm ${
-                              isLead ? 'bg-accent' : 'bg-fg-muted/50'
-                            }`}
-                            style={{ transform: `scaleX(${pct / 100})` }}
-                          />
-                        </div>
+                        <LedBar pct={pct} active={isLead} />
                       </div>
                     );
                   })}
@@ -283,27 +296,40 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('crew')}
-                className="text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center text-xs text-fg-muted transition-colors duration-150 hover:text-fg-primary md:min-h-0"
               >
                 Zarządzaj
               </button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {participants.map((p) => (
-                <div
-                  key={p.id}
-                  className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-page px-2.5 text-xs text-fg-secondary"
+            {participants.length === 0 ? (
+              <p className="text-sm text-fg-muted">
+                Brak osób w ekipie.{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('crew')}
+                  className="text-fg-primary underline underline-offset-4 hover:text-accent"
                 >
-                  <span
-                    className="flex h-4 w-4 items-center justify-center rounded text-[10px] font-medium text-surface-deep"
-                    style={{ backgroundColor: p.color }}
+                  Dodaj uczestników
+                </button>
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {participants.map((p) => (
+                  <div
+                    key={p.id}
+                    className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-page px-2.5 text-xs text-fg-secondary"
                   >
-                    {initials(p.name).slice(0, 1)}
-                  </span>
-                  <span className="text-fg-primary">{p.name}</span>
-                </div>
-              ))}
-            </div>
+                    <span
+                      className="flex h-4 w-4 items-center justify-center rounded text-[10px] font-medium text-surface-deep"
+                      style={{ backgroundColor: p.color }}
+                    >
+                      {initials(p.name).slice(0, 1)}
+                    </span>
+                    <span className="text-fg-primary">{p.name}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Recent Activity */}

@@ -259,7 +259,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
         <button
           type="button"
           onClick={() => setNewTableModal(true)}
-          className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+          className="min-h-11 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-9 md:w-auto"
         >
           Nowa tabela
         </button>
@@ -279,7 +279,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                   setSearch('');
                   setConfirmDeleteTable(false);
                 }}
-                className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 md:min-h-9 ${
                   active
                     ? 'border-line-strong bg-surface-raised text-fg-primary shadow-inset-top'
                     : 'border-line bg-surface-card text-fg-secondary hover:text-fg-primary'
@@ -300,7 +300,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
           <button
             type="button"
             onClick={() => setNewTableModal(true)}
-            className="mt-4 h-9 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary"
+            className="mt-4 min-h-11 rounded-lg border border-line-strong bg-surface-raised px-4 text-sm font-medium text-fg-primary md:min-h-9"
           >
             Utwórz tabelę
           </button>
@@ -321,7 +321,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                 <button
                   type="button"
                   onClick={() => setMobileView('cards')}
-                  className={`h-8 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 ${
+                  className={`min-h-11 rounded-md px-3 text-xs font-medium transition-colors duration-150 md:min-h-8 md:px-2.5 ${
                     mobileView === 'cards' ? 'bg-surface-raised text-fg-primary' : 'text-fg-muted'
                   }`}
                 >
@@ -330,7 +330,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                 <button
                   type="button"
                   onClick={() => setMobileView('grid')}
-                  className={`h-8 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 ${
+                  className={`min-h-11 rounded-md px-3 text-xs font-medium transition-colors duration-150 md:min-h-8 md:px-2.5 ${
                     mobileView === 'grid' ? 'bg-surface-raised text-fg-primary' : 'text-fg-muted'
                   }`}
                 >
@@ -345,14 +345,14 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filtruj"
-                  className="h-8 w-full rounded-lg border border-line bg-surface-page pl-8 pr-2.5 text-xs text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+                  className="min-h-11 w-full rounded-lg border border-line bg-surface-page pl-8 pr-2.5 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:min-h-8 md:text-xs"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={openColsManager}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary md:min-h-8"
               >
                 <Columns3 className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Kolumny
@@ -360,7 +360,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
 
               <a
                 href={`/api/tables/${activeTable.id}/csv`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-line-strong hover:text-fg-primary md:min-h-8"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                 CSV
@@ -371,14 +371,14 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteTable(false)}
-                    className="h-8 rounded-lg border border-line px-2.5 text-xs text-fg-secondary"
+                    className="min-h-11 rounded-lg border border-line px-3 text-xs text-fg-secondary md:min-h-8 md:px-2.5"
                   >
                     Anuluj
                   </button>
                   <button
                     type="button"
                     onClick={handleDeleteActiveTable}
-                    className="h-8 rounded-lg bg-negative px-3 text-xs font-medium text-white"
+                    className="min-h-11 rounded-lg bg-negative px-3 text-xs font-medium text-white md:min-h-8"
                   >
                     Usuń
                   </button>
@@ -387,8 +387,9 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteTable(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface-raised text-fg-muted transition-colors duration-150 hover:border-negative/40 hover:text-negative"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-raised text-fg-muted transition-colors duration-150 hover:border-negative/40 hover:text-negative md:h-8 md:w-8"
                   title="Usuń tabelę"
+                  aria-label="Usuń tabelę"
                 >
                   <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
@@ -408,7 +409,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                     <button
                       type="button"
                       onClick={() => handleDeleteRow(row.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-page text-fg-muted hover:text-negative"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-page text-fg-muted hover:text-negative"
                       aria-label="Usuń wiersz"
                     >
                       <X className="h-4 w-4" strokeWidth={1.5} />
@@ -421,14 +422,14 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                         return (
                           <label
                             key={col.id}
-                            className="flex h-10 cursor-pointer items-center justify-between rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-secondary"
+                            className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-secondary"
                           >
                             <span>{col.label}</span>
                             <input
                               type="checkbox"
                               checked={Boolean(val)}
                               onChange={(e) => handleCellChange(row.id, col.id, e.target.checked)}
-                              className="h-5 w-5 rounded border-line bg-surface-card accent-[#b2e62e]"
+                              className="h-5 w-5 rounded border-line bg-surface-card accent-[#c6f432]"
                             />
                           </label>
                         );
@@ -440,7 +441,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                             <select
                               value={String(val ?? '')}
                               onChange={(e) => handleCellChange(row.id, col.id, e.target.value)}
-                              className="h-10 w-full rounded-lg border border-line bg-surface-page px-3 text-fg-primary outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                              className="h-11 w-full rounded-lg border border-line bg-surface-page px-3 text-fg-primary outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
                               <option value="">—</option>
                               {(col.options || []).map((opt) => (
@@ -471,7 +472,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                               }}
-                              className="h-10 w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-fg-primary tabular outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                              className="h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-fg-primary tabular outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             />
                           </div>
                         );
@@ -484,7 +485,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                               type="date"
                               value={String(val ?? '')}
                               onChange={(e) => handleCellChange(row.id, col.id, e.target.value)}
-                              className="h-10 w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-fg-primary tabular outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                              className="h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-fg-primary tabular outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             />
                           </div>
                         );
@@ -506,7 +507,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                               if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                             }}
                             placeholder="—"
-                            className="h-10 w-full rounded-lg border border-line bg-surface-page px-3 text-fg-primary placeholder:text-fg-muted outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                            className="h-11 w-full rounded-lg border border-line bg-surface-page px-3 text-fg-primary placeholder:text-fg-muted outline-none focus-visible:ring-1 focus-visible:ring-accent"
                           />
                         </div>
                       );
@@ -594,7 +595,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                               type="checkbox"
                               checked={Boolean(val)}
                               onChange={(e) => handleCellChange(row.id, col.id, e.target.checked)}
-                              className="h-4 w-4 cursor-pointer rounded border-line bg-surface-page accent-[#b2e62e]"
+                              className="h-4 w-4 cursor-pointer rounded border-line bg-surface-page accent-[#c6f432]"
                             />
                           </td>
                         );
@@ -767,7 +768,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
             <button
               type="button"
               onClick={handleAddRow}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3 text-sm font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover md:min-h-8 md:w-auto md:text-xs"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
               Dodaj wiersz
@@ -784,7 +785,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
         maxWidthClass="max-w-xl"
       >
         <form onSubmit={handleCreateTable} className="space-y-4">
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {TABLE_TEMPLATES.map((tpl) => {
               const selected = selectedTemplateId === tpl.id;
               return (
@@ -840,13 +841,13 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
             <button
               type="button"
               onClick={() => setNewTableModal(false)}
-              className="h-9 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary"
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
             >
               Anuluj
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white md:min-h-9 md:flex-none"
             >
               Utwórz
             </button>
@@ -888,27 +889,30 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
                     type="button"
                     onClick={() => moveDraftColumn(idx, -1)}
                     disabled={idx === 0}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-fg-muted hover:text-fg-primary disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg-muted hover:text-fg-primary disabled:opacity-30 md:h-8 md:w-8"
                     title="W lewo"
+                    aria-label="Przesuń w lewo"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <ArrowLeft className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                   </button>
                   <button
                     type="button"
                     onClick={() => moveDraftColumn(idx, 1)}
                     disabled={idx === draftCols.length - 1}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-fg-muted hover:text-fg-primary disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg-muted hover:text-fg-primary disabled:opacity-30 md:h-8 md:w-8"
                     title="W prawo"
+                    aria-label="Przesuń w prawo"
                   >
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <ArrowRight className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setDraftCols((prev) => prev.filter((_, i) => i !== idx))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-fg-muted hover:border-negative/40 hover:text-negative"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg-muted hover:border-negative/40 hover:text-negative md:h-8 md:w-8"
                     title="Usuń kolumnę"
+                    aria-label="Usuń kolumnę"
                   >
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
@@ -931,7 +935,7 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
           <button
             type="button"
             onClick={addDraftColumn}
-            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong text-sm font-medium text-fg-secondary transition-colors duration-150 hover:text-fg-primary md:min-h-9 md:text-xs"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
             Dodaj kolumnę
@@ -941,14 +945,14 @@ export function TablesView({ tables, participants, onRefresh, onToast }: TablesV
             <button
               type="button"
               onClick={() => setColsModal(false)}
-              className="h-9 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary"
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
             >
               Anuluj
             </button>
             <button
               type="button"
               onClick={saveDraftColumns}
-              className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white md:min-h-9 md:flex-none"
             >
               Zapisz
             </button>

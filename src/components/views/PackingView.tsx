@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Trash2, Check } from 'lucide-react';
 import type { PackingItem, Participant } from '../../types';
 import { apiRequest } from '../../lib/client';
+import { LedBar } from '../ui/LedBar';
 
 const PACKING_CATEGORIES = ['Elektronika', 'Kuchnia', 'Ubrania', 'Dokumenty', 'Higiena', 'Zdrowie', 'Impreza', 'Inne'];
 
@@ -97,14 +98,14 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-line bg-surface-card p-1">
+        <div className="flex rounded-lg border border-line bg-surface-card p-1 sm:inline-flex">
           <button
             type="button"
             onClick={() => {
               setScope('shared');
               setCatFilter('Wszystkie');
             }}
-            className={`h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 ${
+            className={`min-h-11 flex-1 rounded-md px-3 text-xs font-medium transition-colors duration-150 sm:flex-none md:min-h-8 ${
               scope === 'shared'
                 ? 'bg-surface-raised text-fg-primary shadow-inset-top'
                 : 'text-fg-muted hover:text-fg-primary'
@@ -118,7 +119,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
               setScope('personal');
               setCatFilter('Wszystkie');
             }}
-            className={`h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 ${
+            className={`min-h-11 flex-1 rounded-md px-3 text-xs font-medium transition-colors duration-150 sm:flex-none md:min-h-8 ${
               scope === 'personal'
                 ? 'bg-surface-raised text-fg-primary shadow-inset-top'
                 : 'text-fg-muted hover:text-fg-primary'
@@ -142,44 +143,39 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
               <button
                 type="button"
                 onClick={clearChecked}
-                className="text-fg-muted transition-colors duration-150 hover:text-negative"
+                className="inline-flex min-h-11 items-center text-fg-muted transition-colors duration-150 hover:text-negative md:min-h-0"
               >
                 Usuń zaznaczone
               </button>
             )}
           </div>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-sm bg-surface-raised">
-          <div
-            className="bar-fill h-full w-full rounded-sm bg-accent"
-            style={{ transform: `scaleX(${pct / 100})` }}
-          />
-        </div>
+        <LedBar pct={pct} segments={12} className="mt-3" />
       </div>
 
-      {/* Add row */}
+      {/* Add row — 1 column on phones (<768px) */}
       <form
         onSubmit={handleAdd}
-        className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface-card p-4 sm:grid-cols-[1fr_88px_136px_136px_auto]"
+        className="grid grid-cols-1 gap-2.5 rounded-xl border border-line bg-surface-card p-4 md:grid-cols-[1fr_88px_136px_136px_auto] md:gap-2"
       >
         <input
           type="text"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder={scope === 'shared' ? 'Nazwa rzeczy wspólnej' : 'Nazwa rzeczy'}
-          className="col-span-2 h-10 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent sm:col-span-1 sm:h-9"
+          className="h-11 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
         />
         <input
           type="text"
           value={qty}
           onChange={(e) => setQty(e.target.value)}
           placeholder="Ilość"
-          className="h-10 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent sm:h-9"
+          className="h-11 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
         />
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="h-10 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-secondary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent sm:h-9"
+          className="h-11 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-secondary outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
         >
           {PACKING_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -193,7 +189,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
           value={owner}
           onChange={(e) => setOwner(e.target.value)}
           placeholder="Osoba"
-          className="col-span-2 h-10 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent sm:col-span-1 sm:h-9"
+          className="h-11 rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
         />
         <datalist id="packing-crew-list">
           {participants.map((p) => (
@@ -202,7 +198,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
         </datalist>
         <button
           type="submit"
-          className="col-span-2 h-10 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] sm:col-span-1 sm:h-9"
+          className="min-h-11 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-9"
         >
           Dodaj
         </button>
@@ -215,7 +211,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
             key={cat}
             type="button"
             onClick={() => setCatFilter(cat)}
-            className={`h-7 shrink-0 rounded-md border px-2.5 text-xs transition-colors duration-150 ${
+            className={`min-h-11 shrink-0 rounded-md border px-3 text-xs transition-colors duration-150 md:min-h-7 md:px-2.5 ${
               catFilter === cat
                 ? 'border-line-strong bg-surface-raised text-fg-primary'
                 : 'border-line text-fg-muted hover:text-fg-primary'
@@ -241,7 +237,7 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
               <button
                 type="button"
                 onClick={() => toggleItem(item)}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors duration-150 sm:h-4 sm:w-4 ${
@@ -268,10 +264,10 @@ export function PackingView({ items, participants, onRefresh, onToast }: Packing
                 <button
                   type="button"
                   onClick={() => deleteItem(item)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative sm:h-7 sm:w-7 sm:rounded-md"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative md:h-7 md:w-7 md:rounded-md"
                   aria-label="Usuń"
                 >
-                  <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.5} />
+                  <Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>

@@ -57,14 +57,14 @@ export function InviteGate() {
                 if (error) setError('');
               }}
               placeholder="https://.../join/..."
-              className="h-10 w-full rounded-lg border border-line bg-surface-page px-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+              className="min-h-11 w-full rounded-lg border border-line bg-surface-page px-3 text-base text-fg-primary placeholder:text-fg-muted outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:min-h-10 md:text-sm"
             />
             {error && <p className="mt-1.5 text-xs text-negative">{error}</p>}
           </div>
 
           <button
             type="submit"
-            className="h-10 w-full rounded-lg bg-fg-primary text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98]"
+            className="min-h-11 w-full rounded-lg bg-fg-primary text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-10"
           >
             Wejdź do wyjazdu
           </button>

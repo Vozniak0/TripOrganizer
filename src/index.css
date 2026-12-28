@@ -5,13 +5,38 @@
 @layer base {
   html {
     color-scheme: dark;
-    background-color: #141415;
-    color: #ededed;
+    background-color: #0f1112;
+    color: #e8ecea;
+    overflow-x: clip;
+    /* Offset sticky mobile header so focused controls are never obscured (WCAG 2.2 AA) */
+    scroll-padding-top: 84px;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 24px;
+    }
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+    font-size: 16px;
+    line-height: 1.5;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 15px;
+    }
+  }
+
+  img,
+  svg,
+  video,
+  iframe {
+    max-width: 100%;
   }
 
   button,
@@ -30,17 +55,22 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #b2e62e;
+    outline: 2px solid #c6f432;
     outline-offset: 2px;
   }
 }
 
-/* Prevent iOS Safari auto-zoom when focusing inputs (must live outside @layer base to beat text-sm/text-xs) */
-@media (max-width: 639px) {
-  input,
+/* Mobile-first form ergonomics: min 16px font (prevents iOS Safari zoom) and 44px tap height */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
   select,
   textarea {
     font-size: 16px !important;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select {
+    min-height: 44px;
   }
 }
 
@@ -59,7 +89,7 @@
   }
 
   .safe-pb {
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -78,16 +108,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #141415;
+  background: #0f1112;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2c2c30;
+  background: #2c3236;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a3a40;
+  background: #3a4247;
 }
 
 @keyframes view-rise {
@@ -114,6 +144,6 @@
   header,
   .backdrop-blur-sm {
     backdrop-filter: none !important;
-    background-color: #0f0f10 !important;
+    background-color: #0b0d0e !important;
   }
 }

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pin, Search, Trash2, Pencil, Copy } from 'lucide-react';
+import { Pin, Search, Trash2, Pencil, Copy, Check } from 'lucide-react';
 import type { Note, NoteColor, Participant } from '../../types';
 import { apiRequest, formatRelativeTime } from '../../lib/client';
 import { Modal } from '../ui/Modal';
 import { PersonPicker } from '../ui/PersonPicker';
 
 const NOTE_COLORS: Record<NoteColor, { label: string; dot: string; strip: string }> = {
-  neutral: { label: 'Grafit', dot: '#85858b', strip: 'transparent' },
-  lime: { label: 'Limonka', dot: '#b2e62e', strip: '#b2e62e' },
+  neutral: { label: 'Grafit', dot: '#98a29e', strip: 'transparent' },
+  lime: { label: 'Limonka', dot: '#c6f432', strip: '#c6f432' },
   sky: { label: 'Błękit', dot: '#6ea8fe', strip: '#6ea8fe' },
   amber: { label: 'Bursztyn', dot: '#e3b341', strip: '#e3b341' },
   violet: { label: 'Fiolet', dot: '#b392f0', strip: '#b392f0' },
-  rose: { label: 'Róż', dot: '#f47067', strip: '#f47067' },
+  rose: { label: 'Róż', dot: '#d9786c', strip: '#d9786c' },
 };
 
 const COLOR_KEYS = Object.keys(NOTE_COLORS) as NoteColor[];
@@ -28,6 +28,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
   const [colorFilter, setColorFilter] = useState<NoteColor | 'all'>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Note | null>(null);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const [form, setForm] = useState({
     title: '',
     content: '',
@@ -119,6 +120,8 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
     const text = note.content ? `${note.title}\n${note.content}` : note.title;
     try {
       await navigator.clipboard.writeText(text);
+      setCopiedId(note.id);
+      setTimeout(() => setCopiedId((curr) => (curr === note.id ? null : curr)), 1600);
       onToast('Skopiowano notatkę', 'success');
     } catch {
       onToast('Nie udało się skopiować notatki', 'error');
@@ -139,50 +142,57 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
           />
         )}
         <div>
-          <div className="mb-3 flex items-start justify-between gap-2">
+          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <h3
               onClick={() => openEdit(note)}
-              className="cursor-pointer text-base font-medium leading-snug text-fg-primary transition-colors duration-150 hover:text-white"
+              className="min-w-0 cursor-pointer text-base font-medium leading-snug text-fg-primary transition-colors duration-150 hover:text-white"
             >
               {note.title}
             </h3>
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-0.5">
               <button
                 type="button"
                 onClick={() => copyNote(note)}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary sm:h-7 sm:w-7"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary md:h-7 md:w-7"
                 title="Kopiuj treść"
                 aria-label="Kopiuj notatkę"
               >
-                <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {copiedId === note.id ? (
+                  <Check className="h-4 w-4 text-positive md:h-3.5 md:w-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
+                )}
               </button>
               <button
                 type="button"
                 onClick={() => togglePin(note)}
-                className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150 sm:h-7 sm:w-7 ${
+                className={`flex h-11 w-11 items-center justify-center rounded-md transition-colors duration-150 md:h-7 md:w-7 ${
                   note.pinned
                     ? 'text-accent'
                     : 'text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
                 }`}
                 title={note.pinned ? 'Odepnij' : 'Przypnij'}
+                aria-label={note.pinned ? 'Odepnij' : 'Przypnij'}
               >
-                <Pin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Pin className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
               </button>
               <button
                 type="button"
                 onClick={() => openEdit(note)}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary sm:h-7 sm:w-7"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-surface-raised hover:text-fg-primary md:h-7 md:w-7"
                 title="Edytuj"
+                aria-label="Edytuj"
               >
-                <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Pencil className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
               </button>
               <button
                 type="button"
                 onClick={() => handleDelete(note)}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative sm:h-7 sm:w-7"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-fg-muted transition-colors duration-150 hover:bg-negative-soft hover:text-negative md:h-7 md:w-7"
                 title="Usuń"
+                aria-label="Usuń"
               >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" strokeWidth={1.5} />
               </button>
             </div>
           </div>
@@ -220,7 +230,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
         <button
           type="button"
           onClick={openNew}
-          className="h-10 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] sm:h-9 sm:w-auto"
+          className="min-h-11 w-full rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] md:min-h-9 md:w-auto"
         >
           Nowa notatka
         </button>
@@ -234,7 +244,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Szukaj"
-            className="h-9 w-full rounded-lg border border-line bg-surface-card pl-9 pr-3 text-xs text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+            className="min-h-11 w-full rounded-lg border border-line bg-surface-card pl-9 pr-3 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:min-h-9 md:text-xs"
           />
         </div>
 
@@ -242,7 +252,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
           <button
             type="button"
             onClick={() => setColorFilter('all')}
-            className={`h-7 shrink-0 rounded-md border px-2.5 text-xs transition-colors duration-150 ${
+            className={`min-h-11 shrink-0 rounded-md border px-3 text-xs transition-colors duration-150 md:min-h-7 md:px-2.5 ${
               colorFilter === 'all'
                 ? 'border-line-strong bg-surface-raised text-fg-primary'
                 : 'border-line text-fg-muted hover:text-fg-primary'
@@ -255,7 +265,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
               key={key}
               type="button"
               onClick={() => setColorFilter(colorFilter === key ? 'all' : key)}
-              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs transition-colors duration-150 ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs transition-colors duration-150 md:min-h-7 md:px-2.5 ${
                 colorFilter === key
                   ? 'border-line-strong bg-surface-raised text-fg-primary'
                   : 'border-line text-fg-muted hover:text-fg-primary'
@@ -279,7 +289,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
               <h2 className="text-xs font-medium text-fg-muted">
                 Przypięte <span className="ml-1 font-mono tabular">{pinnedNotes.length}</span>
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {pinnedNotes.map(renderCard)}
               </div>
             </section>
@@ -292,7 +302,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
                   Pozostałe <span className="ml-1 font-mono tabular">{regularNotes.length}</span>
                 </h2>
               )}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {regularNotes.map(renderCard)}
               </div>
             </section>
@@ -338,7 +348,7 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
                   key={key}
                   type="button"
                   onClick={() => setForm({ ...form, color: key })}
-                  className={`inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs transition-colors duration-150 ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs transition-colors duration-150 md:min-h-8 md:px-2.5 ${
                     form.color === key
                       ? 'border-line-strong bg-surface-raised text-fg-primary'
                       : 'border-line bg-surface-page text-fg-muted hover:text-fg-primary'
@@ -358,12 +368,12 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
             participants={participants}
           />
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-fg-secondary">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-fg-secondary md:min-h-0 md:gap-2 md:text-xs">
             <input
               type="checkbox"
               checked={form.pinned}
               onChange={(e) => setForm({ ...form, pinned: e.target.checked })}
-              className="h-4 w-4 rounded border-line bg-surface-page accent-[#b2e62e]"
+              className="h-4 w-4 rounded border-line bg-surface-page accent-[#c6f432]"
             />
             Przypnij notatkę na górze
           </label>
@@ -372,13 +382,13 @@ export function NotesView({ notes, participants, onRefresh, onToast }: NotesView
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary"
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
             >
               Anuluj
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep hover:bg-white md:min-h-9 md:flex-none"
             >
               {editing ? 'Zapisz' : 'Dodaj'}
             </button>

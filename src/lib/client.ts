@@ -145,7 +145,7 @@ export function initials(name: string): string {
 export function colorForName(name: string, participants: Array<{ name: string; color: string }>): string {
   const found = participants.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
   if (found) return found.color;
-  const palette = ['#b2e62e', '#6ea8fe', '#d2a8ff', '#e3b341', '#56d4dd', '#f0883e', '#4cc38a'];
+  const palette = ['#c6f432', '#6ea8fe', '#b392f0', '#e3b341', '#56d4dd', '#f0883e', '#5fa77f'];
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
   return palette[Math.abs(hash) % palette.length];

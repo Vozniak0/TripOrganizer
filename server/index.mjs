@@ -256,7 +256,7 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
         const qrSvg = await QRCode.toString(inviteUrl, {
           type: 'svg',
           margin: 1,
-          color: { dark: '#b2e62e', light: '#141415' },
+          color: { dark: '#c6f432', light: '#0f1112' },
         });
         return sendJson(res, 200, {
           port: activePort,
@@ -316,7 +316,7 @@ export function createAppServer({ dbPath = DEFAULT_DB_PATH, port = PORT, inviteT
         const qrSvg = await QRCode.toString(inviteUrl, {
           type: 'svg',
           margin: 1,
-          color: { dark: '#b2e62e', light: '#141415' },
+          color: { dark: '#c6f432', light: '#0f1112' },
         });
         logActivity(db, 'trip', 'Wygenerowano nowy link zaproszenia dla uczestników', 'Organizator');
         return sendJson(res, 200, { inviteUrl, qrSvg });

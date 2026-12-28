@@ -161,7 +161,7 @@ export function SettingsShareModal({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as 'trip' | 'share' | 'data')}
-              className={`h-8 flex-1 rounded-md px-3 text-xs font-medium transition-colors duration-150 ${
+              className={`min-h-11 flex-1 rounded-md px-3 text-xs font-medium transition-colors duration-150 md:min-h-8 ${
                 tab === item.id
                   ? 'bg-surface-raised text-fg-primary shadow-inset-top'
                   : 'text-fg-muted hover:text-fg-primary'
@@ -175,8 +175,8 @@ export function SettingsShareModal({
 
       {tab === 'trip' && (
         <form onSubmit={saveTrip} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="md:col-span-2">
               <label className="mb-1.5 block text-xs text-fg-secondary">Nazwa wyjazdu</label>
               <input
                 type="text"
@@ -209,14 +209,14 @@ export function SettingsShareModal({
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs text-fg-secondary">Start</label>
               <input
                 type="date"
                 value={form.start_date}
                 onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                className="h-9 w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+                className="h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
               />
             </div>
             <div>
@@ -225,7 +225,7 @@ export function SettingsShareModal({
                 type="date"
                 value={form.end_date}
                 onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                className="h-9 w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent"
+                className="h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-page px-3 font-mono text-xs text-fg-primary outline-none transition-colors duration-150 focus:border-line-strong focus-visible:ring-1 focus-visible:ring-accent md:h-9"
               />
             </div>
           </div>
@@ -244,14 +244,14 @@ export function SettingsShareModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 rounded-lg border border-line bg-surface-raised px-4 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+              className="min-h-11 flex-1 rounded-lg border border-line bg-surface-raised px-4 text-sm font-medium text-fg-secondary transition-colors duration-150 hover:text-fg-primary md:min-h-9 md:flex-none"
             >
               Anuluj
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="h-9 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] disabled:opacity-60"
+              className="min-h-11 flex-1 rounded-lg bg-fg-primary px-4 text-sm font-medium text-surface-deep transition-colors duration-150 hover:bg-white active:scale-[0.98] disabled:opacity-60 md:min-h-9 md:flex-none"
             >
               {saving ? 'Zapisywanie' : 'Zapisz'}
             </button>
@@ -266,21 +266,21 @@ export function SettingsShareModal({
           </p>
 
           {network ? (
-            <div className="grid gap-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-start">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-[160px_minmax(0,1fr)] md:items-start">
               <div
                 className="mx-auto flex h-36 w-36 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-page p-3 sm:h-40 sm:w-40 [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: network.qrSvg }}
               />
               <div className="min-w-0 space-y-2.5">
                 <div className="text-xs text-fg-muted">Link zaproszenia</div>
-                <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-surface-page px-3 py-2">
+                <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface-page px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-2">
                   <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-primary tabular">
                     {network.inviteUrl || network.primaryUrl}
                   </span>
                   <button
                     type="button"
                     onClick={() => copyUrl(network.inviteUrl || network.primaryUrl)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface-raised px-2.5 text-xs text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+                    className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:text-fg-primary sm:min-h-8 sm:w-auto sm:px-2.5"
                   >
                     {copiedUrl === (network.inviteUrl || network.primaryUrl) ? (
                       <>
@@ -298,14 +298,14 @@ export function SettingsShareModal({
                 {isAdmin && network.adminInviteUrl && (
                   <div className="space-y-1.5 pt-2">
                     <div className="text-xs text-fg-muted">Link organizatora (poufny)</div>
-                    <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-accent-line bg-accent-soft px-3 py-2">
+                    <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-accent-line bg-accent-soft px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-2">
                       <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg-primary tabular">
                         {network.adminInviteUrl}
                       </span>
                       <button
                         type="button"
                         onClick={() => copyUrl(network.adminInviteUrl!)}
-                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface-raised px-2.5 text-xs text-fg-secondary transition-colors duration-150 hover:text-fg-primary"
+                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-surface-raised px-3 text-xs text-fg-secondary transition-colors duration-150 hover:text-fg-primary sm:min-h-8 sm:w-auto sm:px-2.5"
                       >
                         {copiedUrl === network.adminInviteUrl ? (
                           <>
@@ -328,14 +328,14 @@ export function SettingsShareModal({
                     : 'Masz dostęp uczestnika. Ustawienia wyjazdu może zmieniać wyłącznie organizator.'}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2 pt-2">
+                <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
                   {isAdmin && (
                     confirmRotate ? (
-                      <div className="flex items-center gap-2">
+                      <div className="flex gap-2">
                         <button
                           type="button"
                           onClick={() => setConfirmRotate(false)}
-                          className="h-8 rounded-lg border border-line px-3 text-xs text-fg-secondary"
+                          className="min-h-11 flex-1 rounded-lg border border-line px-3 text-xs text-fg-secondary md:min-h-8 md:flex-none"
                         >
                           Anuluj
                         </button>
@@ -343,7 +343,7 @@ export function SettingsShareModal({
                           type="button"
                           disabled={rotating}
                           onClick={handleRotateInvite}
-                          className="h-8 rounded-lg bg-fg-primary px-3 text-xs font-medium text-surface-deep disabled:opacity-60"
+                          className="min-h-11 flex-1 rounded-lg bg-fg-primary px-3 text-xs font-medium text-surface-deep disabled:opacity-60 md:min-h-8 md:flex-none"
                         >
                           {rotating ? 'Generowanie...' : 'Potwierdź nowy link'}
                         </button>
@@ -352,7 +352,7 @@ export function SettingsShareModal({
                       <button
                         type="button"
                         onClick={() => setConfirmRotate(true)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs text-fg-primary transition-colors duration-150 hover:bg-surface-hover"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface-raised px-3 text-xs text-fg-primary transition-colors duration-150 hover:bg-surface-hover sm:w-auto md:min-h-8"
                       >
                         <RefreshCw className="h-3.5 w-3.5 text-fg-secondary" strokeWidth={1.5} />
                         Nowy link uczestnika
@@ -363,7 +363,7 @@ export function SettingsShareModal({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-page px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-negative/40 hover:text-negative"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-page px-3 text-xs text-fg-secondary transition-colors duration-150 hover:border-negative/40 hover:text-negative sm:w-auto md:min-h-8"
                   >
                     <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                     Wyloguj urządzenie
@@ -391,7 +391,7 @@ export function SettingsShareModal({
             <a
               href="/api/export"
               download="wypad-backup.json"
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover md:min-h-9"
             >
               <Download className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} />
               Pobierz JSON
@@ -410,14 +410,14 @@ export function SettingsShareModal({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="h-9 rounded-lg border border-line px-3 text-xs text-fg-secondary hover:text-fg-primary"
+                  className="min-h-11 flex-1 rounded-lg border border-line px-3 text-xs text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
                 >
                   Anuluj
                 </button>
                 <button
                   type="button"
                   onClick={handleResetSeed}
-                  className="h-9 rounded-lg bg-fg-primary px-3 text-xs font-medium text-surface-deep"
+                  className="min-h-11 flex-1 rounded-lg bg-fg-primary px-3 text-xs font-medium text-surface-deep md:min-h-9 md:flex-none"
                 >
                   Potwierdź
                 </button>
@@ -426,7 +426,7 @@ export function SettingsShareModal({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface-raised px-3.5 text-xs font-medium text-fg-primary transition-colors duration-150 hover:bg-surface-hover md:min-h-9"
               >
                 <RotateCcw className="h-4 w-4 text-fg-secondary" strokeWidth={1.5} />
                 Przywróć
@@ -446,14 +446,14 @@ export function SettingsShareModal({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="h-9 rounded-lg border border-line px-3 text-xs text-fg-secondary hover:text-fg-primary"
+                  className="min-h-11 flex-1 rounded-lg border border-line px-3 text-xs text-fg-secondary hover:text-fg-primary md:min-h-9 md:flex-none"
                 >
                   Anuluj
                 </button>
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="h-9 rounded-lg bg-negative px-3 text-xs font-medium text-white"
+                  className="min-h-11 flex-1 rounded-lg bg-negative px-3 text-xs font-medium text-white md:min-h-9 md:flex-none"
                 >
                   Usuń wszystko
                 </button>
@@ -462,7 +462,7 @@ export function SettingsShareModal({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-negative/30 bg-surface-card px-3.5 text-xs font-medium text-negative transition-colors duration-150 hover:bg-negative hover:text-white"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-negative/30 bg-surface-card px-3.5 text-xs font-medium text-negative transition-colors duration-150 hover:bg-negative hover:text-white md:min-h-9"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 Wyczyść
